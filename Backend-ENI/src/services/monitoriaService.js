@@ -92,7 +92,7 @@ export const getMonitoriaData = async () => {
     console.log(`[MONITORIA-SERVICE] Total usuarios: ${usuarios.length}, Total evidencias: ${evidencias.length}, Total cursos: ${cursos.length}`);
 
     const relacionesCursos = await sequelize.query(
-        "SELECT usuarioId, cursoId FROM cursos_usuarios",
+        'SELECT "usuarioId", "cursoId" FROM cursos_usuarios',
         { type: QueryTypes.SELECT }
     );
 

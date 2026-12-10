@@ -16,6 +16,7 @@ import * as monitoriaService from "../services/monitoriaService.js";
 
 const router = express.Router();
 const uploadExcel = multer({ storage: multer.memoryStorage() });
+const likeOp = sequelize.getDialect() === "postgres" ? Op.iLike : Op.like;
 
 const courseAttributes = [
   "id",
@@ -313,12 +314,12 @@ const resolveUsuarioFromRow = async (row) => {
       where: apellido
         ? {
           [Op.and]: [
-            { nombre: { [Op.like]: `%${nombre}%` } },
-            { apellido: { [Op.like]: `%${apellido}%` } },
+            { nombre: { [likeOp]: `%${nombre}%` } },
+            { apellido: { [likeOp]: `%${apellido}%` } },
           ],
         }
         : {
-          nombre: { [Op.like]: `%${nombre}%` },
+          nombre: { [likeOp]: `%${nombre}%` },
         },
     });
   }
@@ -358,7 +359,7 @@ const resolveCursoFromRow = async (row) => {
     const cursoLike = await Curso.findOne({
       where: {
         nombre: {
-          [Op.like]: `%${nombreCurso}%`,
+          [likeOp]: `%${nombreCurso}%`,
         },
       },
     });
@@ -663,14 +664,14 @@ router.post("/upload-bulk", verifyAdmin, uploadExcel.single("file"), async (req,
           detalles.cursosCreados += 1;
         }
 
-        await sequelize.query("DELETE FROM cursos_usuarios WHERE cursoId = ?", {
+        await sequelize.query('DELETE FROM cursos_usuarios WHERE "cursoId" = ?', {
           replacements: [curso.id],
           transaction,
         });
 
         for (const usuario of usuariosAsignables) {
           await sequelize.query(
-            "INSERT INTO cursos_usuarios (cursoId, usuarioId) VALUES (?, ?)",
+            'INSERT INTO cursos_usuarios ("cursoId", "usuarioId") VALUES (?, ?)',
             {
               replacements: [curso.id, usuario.id],
               transaction,
@@ -963,10 +964,10 @@ router.get("/:id/evidencia-resumen", verifyAdmin, async (req, res) => {
     }
 
     const usuarios = await sequelize.query(
-      `SELECT u.id, u.nombre, u.apellido, u.email, u.areaId
+      `SELECT u.id, u.nombre, u.apellido, u.email, u."areaId"
        FROM usuarios u
-       INNER JOIN cursos_usuarios cu ON u.id = cu.usuarioId
-       WHERE cu.cursoId = ?
+       INNER JOIN cursos_usuarios cu ON u.id = cu."usuarioId"
+       WHERE cu."cursoId" = ?
        ORDER BY u.nombre ASC`,
       { replacements: [req.params.id], type: QueryTypes.SELECT }
     );
@@ -995,10 +996,10 @@ router.get("/:id/usuarios", async (req, res) => {
     const { id } = req.params;
 
     const usuarios = await sequelize.query(
-      `SELECT u.id, u.nombre, u.email, u.areaId
+      `SELECT u.id, u.nombre, u.email, u."areaId"
        FROM usuarios u
-       INNER JOIN cursos_usuarios cu ON u.id = cu.usuarioId
-       WHERE cu.cursoId = ?
+       INNER JOIN cursos_usuarios cu ON u.id = cu."usuarioId"
+       WHERE cu."cursoId" = ?
        ORDER BY u.nombre ASC`,
       { replacements: [id], type: QueryTypes.SELECT }
     );
@@ -1149,7 +1150,7 @@ router.post("/", verifyAdmin, async (req, res) => {
     // Crear registros en cursos_usuarios
     for (const usuario of usuariosDelArea) {
       await sequelize.query(
-        'INSERT INTO cursos_usuarios (cursoId, usuarioId) VALUES (?, ?)',
+        'INSERT INTO cursos_usuarios ("cursoId", "usuarioId") VALUES (?, ?)',
         { replacements: [nuevoCurso.id, usuario.id] }
       );
     }
@@ -1384,7 +1385,7 @@ router.put("/:id", verifyAdmin, async (req, res) => {
     if (areaIdBody !== undefined && areaIdBody !== areaIdAnterior) {
       // Eliminar vinculaciones antiguas
       await sequelize.query(
-        'DELETE FROM cursos_usuarios WHERE cursoId = ?',
+        'DELETE FROM cursos_usuarios WHERE "cursoId" = ?',
         { replacements: [id] }
       );
 
@@ -1397,7 +1398,7 @@ router.put("/:id", verifyAdmin, async (req, res) => {
       // Crear nuevas vinculaciones
       for (const usuario of nuevosusuarios) {
         await sequelize.query(
-          'INSERT INTO cursos_usuarios (cursoId, usuarioId) VALUES (?, ?)',
+          'INSERT INTO cursos_usuarios ("cursoId", "usuarioId") VALUES (?, ?)',
           { replacements: [id, usuario.id] }
         );
       }

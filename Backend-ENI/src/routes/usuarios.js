@@ -22,6 +22,7 @@ import { uploadEvidenciasToDrive } from "../services/googleDrive.js";
 dotenv.config();
 const router = express.Router();
 const TEMP_PASSWORD = "ENI2024*";
+const likeOp = sequelize.getDialect() === "postgres" ? Op.iLike : Op.like;
 
 const isBcryptHash = (value = "") => value.startsWith("$2a$") || value.startsWith("$2b$");
 
@@ -200,7 +201,7 @@ const findCursoByReference = async (courseReference = {}, transaction) => {
     const cursoByLike = await Curso.findOne({
       where: {
         nombre: {
-          [Op.like]: `%${nombreCurso}%`,
+          [likeOp]: `%${nombreCurso}%`,
         },
       },
       transaction,
@@ -216,7 +217,7 @@ const findCursoByReference = async (courseReference = {}, transaction) => {
 
 const vincularUsuarioConCurso = async (usuarioId, cursoId, transaction) => {
   const vinculacionExistente = await sequelize.query(
-    "SELECT id FROM cursos_usuarios WHERE cursoId = ? AND usuarioId = ? LIMIT 1",
+    'SELECT id FROM cursos_usuarios WHERE "cursoId" = ? AND "usuarioId" = ? LIMIT 1',
     {
       replacements: [cursoId, usuarioId],
       type: QueryTypes.SELECT,
@@ -229,7 +230,7 @@ const vincularUsuarioConCurso = async (usuarioId, cursoId, transaction) => {
   }
 
   await sequelize.query(
-    "INSERT INTO cursos_usuarios (cursoId, usuarioId) VALUES (?, ?)",
+    'INSERT INTO cursos_usuarios ("cursoId", "usuarioId") VALUES (?, ?)',
     {
       replacements: [cursoId, usuarioId],
       transaction,
@@ -1142,7 +1143,7 @@ router.get("/", verifyToken, async (req, res) => {
     });
 
     const relacionesCursos = await sequelize.query(
-      "SELECT usuarioId, cursoId FROM cursos_usuarios",
+      'SELECT "usuarioId", "cursoId" FROM cursos_usuarios',
       { type: QueryTypes.SELECT }
     );
 
