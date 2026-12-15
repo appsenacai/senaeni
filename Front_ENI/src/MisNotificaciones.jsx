@@ -4,11 +4,10 @@ import { apiUrl, uploadsUrl } from "./config/api";
 
 export default function MisNotificaciones() {
   const [notificaciones, setNotificaciones] = useState([]);
-  const [estado, setEstado] = useState("");
+  const [estado, setEstado] = useState(null); // { tipo: 'ok' | 'warn' | 'error', texto: string }
   const [fechaFiltro, setFechaFiltro] = useState("");
   const noLeidas = notificaciones.filter((n) => !n.leida).length;
   const navigate = useNavigate();
-
 
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -23,7 +22,10 @@ export default function MisNotificaciones() {
       .then((res) => res.json())
       .then((data) => setNotificaciones(data.notificaciones || []))
       .catch(() =>
-        setEstado("⚠️ No se pudieron cargar tus notificaciones")
+        setEstado({
+          tipo: "warn",
+          texto: "No se pudieron cargar tus notificaciones",
+        })
       );
   }, [navigate]);
 
@@ -38,7 +40,7 @@ export default function MisNotificaciones() {
         }
       );
       if (!res.ok) {
-        setEstado("⚠️ No se pudo marcar como leída");
+        setEstado({ tipo: "warn", texto: "No se pudo marcar como leída" });
         return;
       }
       setNotificaciones((prev) =>
@@ -46,13 +48,19 @@ export default function MisNotificaciones() {
       );
     } catch (e) {
       console.error(e);
-      setEstado("⚠️ Error de conexión al marcar como leída");
+      setEstado({
+        tipo: "warn",
+        texto: "Error de conexión al marcar como leída",
+      });
     }
   };
 
   const eliminarTodas = async () => {
     if (notificaciones.length === 0) {
-      setEstado("⚠️ No tienes notificaciones para eliminar");
+      setEstado({
+        tipo: "warn",
+        texto: "No tienes notificaciones para eliminar",
+      });
       return;
     }
 
@@ -64,29 +72,39 @@ export default function MisNotificaciones() {
 
     const token = localStorage.getItem("token");
     try {
-      const res = await fetch(apiUrl("/api/usuarios/notificaciones/eliminar-todas"), {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await fetch(
+        apiUrl("/api/usuarios/notificaciones/eliminar-todas"),
+        {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
 
       const data = await res.json();
       if (!res.ok) {
-        setEstado(`⚠️ ${data.mensaje || "No se pudieron eliminar las notificaciones"}`);
+        setEstado({
+          tipo: "error",
+          texto: data.mensaje || "No se pudieron eliminar las notificaciones",
+        });
         return;
       }
 
       setNotificaciones([]);
-      setEstado(`✅ ${data.mensaje || "Notificaciones eliminadas"}`);
+      setEstado({
+        tipo: "ok",
+        texto: data.mensaje || "Notificaciones eliminadas",
+      });
     } catch (e) {
       console.error(e);
-      setEstado("⚠️ Error de conexión al eliminar las notificaciones");
+      setEstado({
+        tipo: "warn",
+        texto: "Error de conexión al eliminar las notificaciones",
+      });
     }
   };
 
   const eliminarNotificacion = async (id) => {
-    const confirmar = window.confirm(
-      "¿Deseas eliminar esta notificación?"
-    );
+    const confirmar = window.confirm("¿Deseas eliminar esta notificación?");
 
     if (!confirmar) return;
 
@@ -99,15 +117,21 @@ export default function MisNotificaciones() {
 
       const data = await res.json();
       if (!res.ok) {
-        setEstado(`⚠️ ${data.mensaje || "No se pudo eliminar la notificación"}`);
+        setEstado({
+          tipo: "error",
+          texto: data.mensaje || "No se pudo eliminar la notificación",
+        });
         return;
       }
 
       setNotificaciones((prev) => prev.filter((n) => n.id !== id));
-      setEstado("✅ Notificación eliminada");
+      setEstado({ tipo: "ok", texto: "Notificación eliminada" });
     } catch (e) {
       console.error(e);
-      setEstado("⚠️ Error de conexión al eliminar la notificación");
+      setEstado({
+        tipo: "warn",
+        texto: "Error de conexión al eliminar la notificación",
+      });
     }
   };
 
@@ -139,17 +163,12 @@ export default function MisNotificaciones() {
   const renderMensajeConEnlaces = (mensaje) => {
     if (!mensaje) return "";
 
-    // Regex para detectar URLs
-    const urlRegex = /(https?:\/\/[^\s]+)/g;
     const elementos = [];
     let ultimoIndice = 0;
     let match;
-
-    // Crear regex nuevamente para cada búsqueda
     const regexParaBuscar = /(https?:\/\/[^\s]+)/g;
 
     while ((match = regexParaBuscar.exec(mensaje)) !== null) {
-      // Agregar texto antes de la URL
       if (match.index > ultimoIndice) {
         const textoBefore = mensaje.substring(ultimoIndice, match.index);
         elementos.push(
@@ -164,21 +183,13 @@ export default function MisNotificaciones() {
         );
       }
 
-      // Agregar la URL como enlace
       elementos.push(
         <a
           key={`url-${match.index}`}
           href={match[0]}
           target="_blank"
           rel="noreferrer"
-          style={{
-            color: "#0066cc",
-            textDecoration: "underline",
-            fontWeight: "bold",
-            wordBreak: "break-all",
-            display: "inline-block",
-            marginTop: "0.5rem",
-          }}
+          className="notificacion-mensaje-link"
         >
           {match[0]}
         </a>
@@ -187,11 +198,10 @@ export default function MisNotificaciones() {
       ultimoIndice = regexParaBuscar.lastIndex;
     }
 
-    // Agregar texto restante
     if (ultimoIndice < mensaje.length) {
       const textoAfter = mensaje.substring(ultimoIndice);
       elementos.push(
-        <React.Fragment key={`texto-final`}>
+        <React.Fragment key="texto-final">
           {textoAfter.split("\n").map((linea, idx) => (
             <React.Fragment key={idx}>
               {linea}
@@ -219,13 +229,12 @@ export default function MisNotificaciones() {
     return obtenerFechaLocal(n.creadaEn) === fechaFiltro;
   });
 
-
   return (
-
     <div className="notificacion-page">
       <div className="notificacion-card mis-notificaciones-card">
         <h2 className="notificacion-title">
-          📩 Mis notificaciones {noLeidas > 0 && `(${noLeidas} sin leer)`}
+          <i className="bi bi-mailbox2 emoji-bounce" aria-hidden="true"></i>{" "}
+          Mis notificaciones {noLeidas > 0 && `(${noLeidas} sin leer)`}
         </h2>
         <p className="notificacion-subtitle">
           {esAdmin
@@ -233,9 +242,11 @@ export default function MisNotificaciones() {
             : "Aquí verás todos los mensajes que el administrador ha enviado a tu red."}
         </p>
 
-        <div className="form-group" style={{ marginTop: "0.75rem" }}>
-          <label>Buscar por fecha</label>
-          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+        <div className="form-group fecha-filtro-group">
+          <label>
+            <i className="bi bi-calendar3" aria-hidden="true"></i> Buscar por fecha
+          </label>
+          <div className="fecha-filtro-row">
             <input
               type="date"
               className="input-control"
@@ -248,15 +259,30 @@ export default function MisNotificaciones() {
               onClick={() => setFechaFiltro("")}
               disabled={!fechaFiltro}
             >
-              Limpiar
+              <i className="bi bi-eraser-fill" aria-hidden="true"></i> Limpiar
             </button>
           </div>
         </div>
 
-        {estado && <p className="notificacion-estado">{estado}</p>}
+        {estado && (
+          <p className={`notificacion-estado notificacion-estado--${estado.tipo}`}>
+            <i
+              className={`bi ${
+                estado.tipo === "ok"
+                  ? "bi-check-circle-fill"
+                  : estado.tipo === "error"
+                    ? "bi-x-circle-fill"
+                    : "bi-exclamation-triangle-fill"
+              }`}
+              aria-hidden="true"
+            ></i>
+            <span>{estado.texto}</span>
+          </p>
+        )}
 
         {notificacionesFiltradas.length === 0 ? (
           <p className="notificaciones-empty">
+            <i className="bi bi-inbox" aria-hidden="true"></i>{" "}
             {fechaFiltro
               ? "No hay notificaciones para la fecha seleccionada."
               : "No tienes notificaciones."}
@@ -266,19 +292,25 @@ export default function MisNotificaciones() {
             {notificacionesFiltradas.map((n) => {
               const archivosData = parseArchivos(n.archivos);
               const archivos = (archivosData.files || [])
-                .map((item) => (typeof item === "string" ? item : item?.url || ""))
+                .map((item) =>
+                  typeof item === "string" ? item : item?.url || ""
+                )
                 .filter(Boolean);
               const folderLink = archivosData.folderLink;
               return (
                 <li
                   key={n.id}
                   className={
-                    n.leida ? "notificacion-item leida" : "notificacion-item no-leida"
+                    n.leida
+                      ? "notificacion-item leida"
+                      : "notificacion-item no-leida"
                   }
                 >
                   <div className="notificacion-content">
                     <strong className="notificacion-asunto">{n.asunto}</strong>
-                    <p className="notificacion-mensaje">{renderMensajeConEnlaces(n.mensaje)}</p>
+                    <p className="notificacion-mensaje">
+                      {renderMensajeConEnlaces(n.mensaje)}
+                    </p>
 
                     {esAdmin && folderLink && (
                       <ul className="notificacion-archivos-list">
@@ -289,7 +321,7 @@ export default function MisNotificaciones() {
                             target="_blank"
                             rel="noreferrer"
                           >
-                            Abrir evidencias del usuario
+                            <i className="bi bi-folder2-open" aria-hidden="true"></i> Abrir evidencias del usuario
                           </a>
                         </li>
                       </ul>
@@ -305,7 +337,7 @@ export default function MisNotificaciones() {
                               target="_blank"
                               rel="noreferrer"
                             >
-                              Ver PDF {idx + 1}
+                              <i className="bi bi-file-earmark-pdf-fill" aria-hidden="true"></i> Ver PDF {idx + 1}
                             </a>
                           </li>
                         ))}
@@ -313,6 +345,7 @@ export default function MisNotificaciones() {
                     )}
 
                     <small className="notificacion-fecha">
+                      <i className="bi bi-clock" aria-hidden="true"></i>{" "}
                       {new Date(n.creadaEn).toLocaleString("es-CO", {
                         dateStyle: "short",
                         timeStyle: "short",
@@ -320,24 +353,25 @@ export default function MisNotificaciones() {
                     </small>
                   </div>
 
-                  {!n.leida && (
+                  <div className="notificacion-item-actions">
+                    {!n.leida && (
+                      <button
+                        className="notificacion-btn"
+                        type="button"
+                        onClick={() => marcarLeida(n.id)}
+                      >
+                        <i className="bi bi-check2-all" aria-hidden="true"></i> Marcar como leída
+                      </button>
+                    )}
+
                     <button
-                      className="notificacion-btn"
+                      className="notificacion-btn notificacion-btn-danger"
                       type="button"
-                      onClick={() => marcarLeida(n.id)}>
-
-                      Marcar como leída
-
+                      onClick={() => eliminarNotificacion(n.id)}
+                    >
+                      <i className="bi bi-trash3-fill" aria-hidden="true"></i> Eliminar
                     </button>
-                  )}
-
-                  <button
-                    className="notificacion-btn notificacion-btn-danger"
-                    type="button"
-                    onClick={() => eliminarNotificacion(n.id)}
-                  >
-                    Eliminar
-                  </button>
+                  </div>
                 </li>
               );
             })}
@@ -347,15 +381,17 @@ export default function MisNotificaciones() {
         <div className="notificacion-actions notificacion-actions-bottom">
           <button
             type="button"
-            className="notificacion-btn"
-            onClick={eliminarTodas}>
-            Eliminar todas mis notificaciones
+            className="notificacion-btn notificacion-btn-danger"
+            onClick={eliminarTodas}
+          >
+            <i className="bi bi-trash3-fill" aria-hidden="true"></i> Eliminar todas mis notificaciones
           </button>
           <button
             type="button"
             className="btn-panel"
-            onClick={() => navigate(esAdmin ? "/administrador" : "/usuario")}>
-            🏠 Panel de Usuario
+            onClick={() => navigate(esAdmin ? "/administrador" : "/usuario")}
+          >
+            <i className="bi bi-house-door-fill" aria-hidden="true"></i> Panel de Usuario
           </button>
         </div>
       </div>

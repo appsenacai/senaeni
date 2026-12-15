@@ -9,24 +9,25 @@ import CancelEnrollment from "./services/Inscripciones/CancelEnrollment";
 import { abbreviateAreaName } from "./utils/areaLabel";
 
 export default function CursosDisponibles() {
-    const parseDateOnlyAsLocal = (value) => {
-      if (!value) return null;
+  const parseDateOnlyAsLocal = (value) => {
+    if (!value) return null;
 
-      const raw = String(value).trim().slice(0, 10);
-      const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      if (match) {
-        const [, y, m, d] = match;
-        return new Date(Number(y), Number(m) - 1, Number(d), 12, 0, 0);
-      }
+    const raw = String(value).trim().slice(0, 10);
+    const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (match) {
+      const [, y, m, d] = match;
+      return new Date(Number(y), Number(m) - 1, Number(d), 12, 0, 0);
+    }
 
-      const parsed = new Date(value);
-      return Number.isNaN(parsed.getTime()) ? null : parsed;
-    };
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  };
 
-    const formatDateLocal = (value, locale = "es-ES") => {
-      const date = parseDateOnlyAsLocal(value);
-      return date ? date.toLocaleDateString(locale) : "N/A";
-    };
+  const formatDateLocal = (value, locale = "es-ES") => {
+    const date = parseDateOnlyAsLocal(value);
+    return date ? date.toLocaleDateString(locale) : "N/A";
+  };
+
   const navigate = useNavigate();
   const [usuario, setUsuario] = useState(null);
   const [cursos, setCursos] = useState([]);
@@ -44,8 +45,6 @@ export default function CursosDisponibles() {
       navigate("/login");
     } else {
       setUsuario(datosUsuario);
-      // cargar cursos filtrados por area para usuarios normales, o todos para admin
-      // cargar áreas primero (para mapear nombres) y luego cursos
       loadAreas().then(() => loadCursos(datosUsuario));
       loadUserEnrollments();
     }
@@ -57,41 +56,39 @@ export default function CursosDisponibles() {
       if (Array.isArray(arr)) {
         const map = {};
         arr.forEach((a) => {
-          // normalizar posibles campos
-          const id = String(a.id ?? a.codigo ?? a.codigoArea ?? a.areaId ?? a.area_id ?? '');
-          const nombre = a.nombre ?? a.name ?? a.descripcion ?? a.nombreArea ?? '';
-          if (id) map[id] = nombre || '';
+          const id = String(a.id ?? a.codigo ?? a.codigoArea ?? a.areaId ?? a.area_id ?? "");
+          const nombre = a.nombre ?? a.name ?? a.descripcion ?? a.nombreArea ?? "";
+          if (id) map[id] = nombre || "";
         });
         setAreasMap(map);
       }
     } catch (err) {
-      console.warn('No se pudieron cargar las áreas:', err);
+      console.warn("No se pudieron cargar las áreas:", err);
     }
   };
 
   const loadCursos = async (usuarioParam) => {
     try {
       let data = [];
-      const u = usuarioParam || usuario || JSON.parse(localStorage.getItem('usuario'));
-      const isAdmin = (u && ((u.rol && u.rol.toLowerCase() === 'admin') || u.rol === 'Administrador'));
+      const u = usuarioParam || usuario || JSON.parse(localStorage.getItem("usuario"));
+      const isAdmin =
+        u && ((u.rol && u.rol.toLowerCase() === "admin") || u.rol === "Administrador");
 
       if (isAdmin) {
         data = await GetAllCourses();
       } else if (u && u.areaId) {
-        // Intentar endpoint por área; si falla, traer todos y luego filtrar localmente.
         try {
           data = await GetCoursesByArea(u.areaId);
         } catch (err) {
-          console.warn('GetCoursesByArea falló, usando GetAllCourses como fallback:', err);
+          console.warn("GetCoursesByArea falló, usando GetAllCourses como fallback:", err);
           data = await GetAllCourses();
-          // Solo en el fallback con GetAllCourses filtramos por área en el cliente.
           if (Array.isArray(data)) {
             const areaStr = String(u.areaId);
             data = data.filter((c) => {
               return (
-                String(c.areaId || '') === areaStr ||
-                String(c.area_id || '') === areaStr ||
-                String(c.area || '') === areaStr
+                String(c.areaId || "") === areaStr ||
+                String(c.area_id || "") === areaStr ||
+                String(c.area || "") === areaStr
               );
             });
           } else {
@@ -99,7 +96,6 @@ export default function CursosDisponibles() {
           }
         }
       } else {
-        // fallback: intentar obtener todos
         data = await GetAllCourses();
       }
       setCursos(data);
@@ -120,11 +116,9 @@ export default function CursosDisponibles() {
   };
 
   const getAreaName = (curso) => {
-    // revisar varios nombres de campo posibles
-    const id = String(curso.areaId ?? curso.area_id ?? curso.area ?? '');
+    const id = String(curso.areaId ?? curso.area_id ?? curso.area ?? "");
     if (id && areasMap[id]) return abbreviateAreaName(areasMap[id]);
-    // si el curso ya incluye un nombre de área en otro campo
-    return abbreviateAreaName(curso.areaNombre || curso.areaName || curso.nombreArea || 'Sin área');
+    return abbreviateAreaName(curso.areaNombre || curso.areaName || curso.nombreArea || "Sin área");
   };
 
   const handleEnroll = async (courseId) => {
@@ -141,8 +135,8 @@ export default function CursosDisponibles() {
     try {
       await EnrollCourse(courseId);
       alert("¡Te has inscrito exitosamente al curso!");
-      await loadUserEnrollments(); // Recargar inscripciones
-      await loadCursos(usuario); // Recargar cursos para actualizar contador
+      await loadUserEnrollments();
+      await loadCursos(usuario);
     } catch (error) {
       console.error("Error inscribiéndose al curso:", error);
       let mensaje = error.message || "Error al inscribirse al curso. Inténtalo de nuevo.";
@@ -179,6 +173,7 @@ export default function CursosDisponibles() {
       await CancelEnrollment(enrollmentId);
       alert("Inscripción cancelada correctamente.");
       await loadUserEnrollments();
+      await loadCursos(usuario);
     } catch (error) {
       console.error("Error cancelando inscripción:", error);
       alert(error.message || "No se pudo cancelar la inscripción.");
@@ -187,37 +182,56 @@ export default function CursosDisponibles() {
     }
   };
 
-  const tieneInscripcionActivaFormador =
-    inscripciones.some((inscripcion) => inscripcion.estado === "activo");
+  const tieneInscripcionActivaFormador = inscripciones.some(
+    (inscripcion) => inscripcion.estado === "activo"
+  );
 
-  if (!usuario) return <p>Cargando...</p>;
+  if (!usuario) return <p className="loading-text">Cargando...</p>;
 
   return (
     <div className="cursos-disponibles-container">
       <header className="cursos-disponibles-header">
         <div className="header-top">
-          <h2>Cursos Disponibles - {usuario.nombre}</h2>
+          <div>
+            <h2>
+              <i className="bi bi-mortarboard-fill emoji-bounce" aria-hidden="true"></i> Cursos Disponibles -{" "}
+              {usuario.nombre}
+            </h2>
+            <p className="cursos-disponibles-subtitle">
+              Explora la oferta formativa habilitada y gestiona tu inscripción activa
+            </p>
+          </div>
           <div className="header-buttons">
             <button
-            className="btn-panel"
-            onClick={() => navigate("/usuario")}>
-            🏠 Panel de Usuario
-          </button>
+              type="button"
+              className="btn-panel"
+              onClick={() => navigate("/usuario")}
+            >
+              <i className="bi bi-house-door-fill" aria-hidden="true"></i> Panel de Usuario
+            </button>
           </div>
         </div>
       </header>
 
       <main className="cursos-disponibles-main">
         <div className="welcome-section">
-          <h3>Explora nuestros cursos disponibles 📚</h3>
-          <p>Encuentra el curso perfecto para ti y comienza tu aprendizaje</p>
+          <h3>
+            <i className="bi bi-journal-bookmark-fill" aria-hidden="true"></i> Catálogo de Formación
+          </h3>
+          <p>Encuentra el curso ideal para tu red y comienza tu proceso formativo</p>
         </div>
 
         {loading ? (
-          <p className="loading-text">Cargando cursos...</p>
+          <div className="loading-container">
+            <div className="loading-spinner"></div>
+            <p>Cargando cursos...</p>
+          </div>
         ) : cursos.length === 0 ? (
           <div className="no-cursos">
-            <h4>No hay cursos disponibles</h4>
+            <h4>
+              <i className="bi bi-inbox" aria-hidden="true"></i> No hay cursos disponibles
+            </h4>
+            <p>Por el momento no se encuentran cursos activos para tu área.</p>
           </div>
         ) : (
           <div className="cursos-grid">
@@ -231,11 +245,13 @@ export default function CursosDisponibles() {
               const cupoLleno = curso.maxPersonas && curso.inscritosActivos >= curso.maxPersonas;
               const fechaCierre = parseDateOnlyAsLocal(curso.fechaCierreInscripcion);
               const fechaPasada = fechaCierre && fechaCierre < new Date();
+              const nivelClass = String(curso.nivel || "").toLowerCase();
+
               return (
                 <div key={curso.id} className="curso-card">
                   <div className="curso-header">
                     <h4>{curso.nombre}</h4>
-                    <span className={`nivel-badge nivel-${curso.nivel.toLowerCase()}`}>
+                    <span className={`nivel-badge nivel-${nivelClass}`}>
                       {curso.nivel}
                     </span>
                   </div>
@@ -243,19 +259,38 @@ export default function CursosDisponibles() {
                   <div className="curso-body">
                     <p className="descripcion">{curso.descripcion}</p>
                     <div className="curso-info">
-                      <span><strong>Categoría:</strong> {curso.categoria}</span>
-                      <span><strong>Duración:</strong> {curso.duracion} horas</span>
-                      <span><strong>Área:</strong> {getAreaName(curso)}</span>
+                      <span className="curso-info-item">
+                        <i className="bi bi-tag-fill" aria-hidden="true"></i>
+                        <strong>Categoría:</strong> {curso.categoria}
+                      </span>
+                      <span className="curso-info-item">
+                        <i className="bi bi-clock-fill" aria-hidden="true"></i>
+                        <strong>Duración:</strong> {curso.duracion} horas
+                      </span>
+                      <span className="curso-info-item">
+                        <i className="bi bi-diagram-3-fill" aria-hidden="true"></i>
+                        <strong>Área:</strong> {getAreaName(curso)}
+                      </span>
                       {curso.maxPersonas && (
-                        <span>
-                          <strong>👥 Cupos:</strong> {curso.inscritosActivos || 0} / {curso.maxPersonas}
-                          {cupoLleno && <span style={{color: 'red', marginLeft: '5px'}}>❗ Lleno</span>}
+                        <span className="curso-info-item">
+                          <i className="bi bi-people-fill" aria-hidden="true"></i>
+                          <strong>Cupos:</strong> {curso.inscritosActivos || 0} / {curso.maxPersonas}
+                          {cupoLleno && (
+                            <span className="curso-alerta-badge">
+                              <i className="bi bi-exclamation-circle-fill" aria-hidden="true"></i> Lleno
+                            </span>
+                          )}
                         </span>
                       )}
                       {curso.fechaCierreInscripcion && (
-                        <span>
-                          <strong>📆 Cierre:</strong> {formatDateLocal(curso.fechaCierreInscripcion, "es-ES")}
-                          {fechaPasada && <span style={{color: 'red', marginLeft: '5px'}}>❗ Cerrado</span>}
+                        <span className="curso-info-item">
+                          <i className="bi bi-calendar-event" aria-hidden="true"></i>
+                          <strong>Cierre:</strong> {formatDateLocal(curso.fechaCierreInscripcion, "es-ES")}
+                          {fechaPasada && (
+                            <span className="curso-alerta-badge">
+                              <i className="bi bi-exclamation-circle-fill" aria-hidden="true"></i> Cerrado
+                            </span>
+                          )}
                         </span>
                       )}
                     </div>
@@ -265,42 +300,59 @@ export default function CursosDisponibles() {
                     {enrolled ? (
                       <div className="enrolled-status">
                         <span className="enrolled-text">
-                          {activeEnrollment ? "✓ Inscrito" : "Inscripción cancelada"}
+                          <i className="bi bi-check-circle-fill" aria-hidden="true"></i>{" "}
+                          {activeEnrollment ? "Inscrito actualmente" : "Inscripción cancelada"}
                         </span>
                         {activeEnrollment && (
                           <button
-                            className="btn-inscribirse"
+                            type="button"
+                            className="notificacion-btn-danger"
                             onClick={() => handleCancelEnrollment(activeEnrollment.id)}
                             disabled={canceling === activeEnrollment.id}
                           >
-                            {canceling === activeEnrollment.id ? "Cancelando..." : "Cancelar inscripción"}
+                            <i className="bi bi-x-circle-fill" aria-hidden="true"></i>
+                            {canceling === activeEnrollment.id
+                              ? "Cancelando..."
+                              : "Cancelar inscripción"}
                           </button>
                         )}
                       </div>
                     ) : puedeReinscribirse ? (
                       <button
+                        type="button"
                         className="btn-inscribirse"
                         onClick={() => handleEnroll(curso.id)}
-                        disabled={Boolean(enrolling) || bloquearNuevaInscripcion || inscripcionesCerradas}
+                        disabled={
+                          Boolean(enrolling) || bloquearNuevaInscripcion || inscripcionesCerradas
+                        }
                       >
+                        <i className="bi bi-arrow-repeat" aria-hidden="true"></i>{" "}
                         {Boolean(enrolling)
                           ? "Inscribiendo..."
                           : inscripcionesCerradas
-                            ? (cupoLleno ? "Cupo lleno" : "Inscripciones cerradas")
+                            ? cupoLleno
+                              ? "Cupo lleno"
+                              : "Inscripciones cerradas"
                             : bloquearNuevaInscripcion
                               ? "Ya tienes un curso activo"
                               : "Volver a inscribirme"}
                       </button>
                     ) : (
                       <button
+                        type="button"
                         className="btn-inscribirse"
                         onClick={() => handleEnroll(curso.id)}
-                        disabled={Boolean(enrolling) || bloquearNuevaInscripcion || inscripcionesCerradas}
+                        disabled={
+                          Boolean(enrolling) || bloquearNuevaInscripcion || inscripcionesCerradas
+                        }
                       >
+                        <i className="bi bi-plus-circle-fill" aria-hidden="true"></i>{" "}
                         {Boolean(enrolling)
                           ? "Inscribiendo..."
                           : inscripcionesCerradas
-                            ? (cupoLleno ? "Cupo lleno" : "Inscripciones cerradas")
+                            ? cupoLleno
+                              ? "Cupo lleno"
+                              : "Inscripciones cerradas"
                             : bloquearNuevaInscripcion
                               ? "Ya tienes un curso activo"
                               : "Inscribirme"}
@@ -316,10 +368,12 @@ export default function CursosDisponibles() {
         {/* Sección de cursos inscritos */}
         {inscripciones.length > 0 && (
           <div className="mis-cursos-section">
-            <h3>Mis Cursos Inscritos</h3>
+            <h3>
+              <i className="bi bi-journal-check" aria-hidden="true"></i> Mis Cursos Inscritos
+            </h3>
             <div className="inscripciones-list">
               {inscripciones.map((inscripcion) => {
-                const curso = cursos.find(c => c.id === inscripcion.curso_id);
+                const curso = cursos.find((c) => c.id === inscripcion.curso_id);
                 if (!curso) return null;
 
                 return (
@@ -327,27 +381,40 @@ export default function CursosDisponibles() {
                     <div className="inscripcion-info">
                       <h5>{curso.nombre}</h5>
                       <p>{curso.descripcion}</p>
-                      <small>Inscrito el: {new Date(inscripcion.fecha_inscripcion).toLocaleDateString()}</small>
+                      <small className="inscripcion-fecha">
+                        <i className="bi bi-calendar3" aria-hidden="true"></i> Inscrito el:{" "}
+                        {new Date(inscripcion.fecha_inscripcion).toLocaleDateString()}
+                      </small>
                     </div>
                     <div className="inscripcion-status">
-                      <span className="status-active">
+                      <span
+                        className={
+                          inscripcion.estado === "activo" ? "status-active" : "status-cancelled"
+                        }
+                      >
                         {inscripcion.estado === "activo" ? "Activo" : "Cancelado"}
                       </span>
                       {inscripcion.estado === "activo" && (
                         <button
-                          className="btn-inscribirse"
+                          type="button"
+                          className="notificacion-btn-danger"
                           onClick={() => handleCancelEnrollment(inscripcion.id)}
                           disabled={canceling === inscripcion.id}
                         >
-                          {canceling === inscripcion.id ? "Cancelando..." : "Cancelar inscripción"}
+                          <i className="bi bi-x-circle-fill" aria-hidden="true"></i>
+                          {canceling === inscripcion.id
+                            ? "Cancelando..."
+                            : "Cancelar inscripción"}
                         </button>
                       )}
                       {inscripcion.estado !== "activo" && (
                         <button
+                          type="button"
                           className="btn-inscribirse"
                           onClick={() => handleEnroll(inscripcion.curso_id)}
                           disabled={Boolean(enrolling) || tieneInscripcionActivaFormador}
                         >
+                          <i className="bi bi-arrow-repeat" aria-hidden="true"></i>
                           {Boolean(enrolling)
                             ? "Inscribiendo..."
                             : tieneInscripcionActivaFormador

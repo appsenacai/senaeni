@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { apiUrl } from "./config/api";
-import "./css/detalles-formador.css";
 import { abbreviateAreaName } from "./utils/areaLabel";
 
 export default function DetallesFormador() {
@@ -45,7 +44,6 @@ export default function DetallesFormador() {
     setError(null);
 
     try {
-      // Cargar lista de usuarios y obtener el formador por id
       const resUsuarios = await fetch(apiUrl("/api/usuarios"), {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -65,7 +63,6 @@ export default function DetallesFormador() {
 
       setFormador(formadorEncontrado);
 
-      // Cargar todos los cursos
       const resCursos = await fetch(apiUrl("/api/cursos"), {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -75,13 +72,11 @@ export default function DetallesFormador() {
       }
 
       const cursosList = normalizarLista(dataCursos);
-      // Filtrar cursos del área del formador
       const cursosFormador = cursosList.filter(
         (c) => Number(c.areaId) === Number(formadorEncontrado.areaId)
       );
       setCursos(cursosFormador);
 
-      // Cargar evidencias del formador
       const resEvidencias = await fetch(apiUrl("/api/archivos"), {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -95,9 +90,9 @@ export default function DetallesFormador() {
         (e) => Number(e.usuarioId) === Number(formadorId)
       );
       setEvidencias(evidenciasFormador);
-    } catch (error) {
-      console.error("Error al cargar datos:", error);
-      setError(error.message);
+    } catch (err) {
+      console.error("Error al cargar datos:", err);
+      setError(err.message);
     } finally {
       setCargando(false);
     }
@@ -116,18 +111,36 @@ export default function DetallesFormador() {
 
   const obtenerEstadoBadge = (estado) => {
     const estilos = {
-      pendiente: { texto: "⏳ Pendiente", clase: "badge-pendiente" },
-      aprobado: { texto: "✅ Aprobado", clase: "badge-aprobado" },
-      rechazado: { texto: "❌ Rechazado", clase: "badge-rechazado" },
+      pendiente: {
+        texto: "Pendiente",
+        clase: "pill-estado--warning",
+        icono: "bi-hourglass-split",
+      },
+      aprobado: {
+        texto: "Aprobado",
+        clase: "pill-estado--ok",
+        icono: "bi-check-circle-fill",
+      },
+      rechazado: {
+        texto: "Rechazado",
+        clase: "pill-estado--danger",
+        icono: "bi-x-circle-fill",
+      },
     };
-    return estilos[estado] || { texto: estado, clase: "badge-default" };
+    return (
+      estilos[estado] || {
+        texto: estado || "Sin estado",
+        clase: "pill-estado--neutral",
+        icono: "bi-info-circle-fill",
+      }
+    );
   };
 
   const formatearFecha = (fecha) => {
     if (!fecha) return "No disponible";
     const d = new Date(fecha);
     if (Number.isNaN(d.getTime())) return "No disponible";
-    return new Date(fecha).toLocaleDateString("es-CO", {
+    return d.toLocaleDateString("es-CO", {
       year: "numeric",
       month: "long",
       day: "numeric",
@@ -136,30 +149,51 @@ export default function DetallesFormador() {
 
   if (cargando) {
     return (
-      <div className="detalles-container loading">
-        <p>Cargando información del formador...</p>
+      <div className="detalles-container">
+        <div className="detalles-state-card">
+          <div className="loading-spinner"></div>
+          <p className="detalles-state-text">Cargando información del formador...</p>
+        </div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="detalles-container error">
-        <p>Error: {error}</p>
-        <button onClick={() => navigate("/monitoria")} className="btn-volver">
-          Volver a Monitoría
-        </button>
+      <div className="detalles-container">
+        <div className="detalles-state-card detalles-state-card--error">
+          <p className="detalles-state-text detalles-state-text--error">
+            <i className="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+            <span>Error: {error}</span>
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate("/monitoria")}
+            className="btn-volver"
+          >
+            <i className="bi bi-arrow-left" aria-hidden="true"></i> Volver a Monitoría
+          </button>
+        </div>
       </div>
     );
   }
 
   if (!formador) {
     return (
-      <div className="detalles-container not-found">
-        <p>Formador no encontrado</p>
-        <button onClick={() => navigate("/monitoria")} className="btn-volver">
-          Volver a Monitoría
-        </button>
+      <div className="detalles-container">
+        <div className="detalles-state-card">
+          <p className="detalles-state-text">
+            <i className="bi bi-person-x-fill" aria-hidden="true"></i>
+            <span>Formador no encontrado</span>
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate("/monitoria")}
+            className="btn-volver"
+          >
+            <i className="bi bi-arrow-left" aria-hidden="true"></i> Volver a Monitoría
+          </button>
+        </div>
       </div>
     );
   }
@@ -167,10 +201,21 @@ export default function DetallesFormador() {
   return (
     <div className="detalles-container">
       <header className="detalles-header">
-        <button className="btn-volver" onClick={() => navigate("/monitoria")}>
-          ← Volver
+        <div className="detalles-header-title">
+          <h1>
+            <i className="bi bi-person-badge-fill" aria-hidden="true"></i> Detalles del Formador
+          </h1>
+          <p className="detalles-subtitle">
+            Ficha individual de cumplimiento, cursos asignados y evidencias cargadas
+          </p>
+        </div>
+        <button
+          type="button"
+          className="btn-volver"
+          onClick={() => navigate("/monitoria")}
+        >
+          <i className="bi bi-arrow-left" aria-hidden="true"></i> Volver a Monitoría
         </button>
-        <h1>Detalles del Formador</h1>
       </header>
 
       {/* Sección de Información General */}
@@ -180,38 +225,57 @@ export default function DetallesFormador() {
             {formador.nombre?.charAt(0).toUpperCase()}
           </div>
           <div className="formador-info-main">
-            <h2>{formador.nombre} {formador.apellido}</h2>
+            <h2>
+              {formador.nombre} {formador.apellido}
+            </h2>
             <p className="formador-email">{formador.email}</p>
-            <p className="formador-cedula">Cédula: {formador.cedula}</p>
+            <p className="formador-cedula">
+              <i className="bi bi-person-vcard-fill" aria-hidden="true"></i> Cédula:{" "}
+              {formador.cedula || "No registrada"}
+            </p>
           </div>
         </div>
 
         <div className="info-grid">
           <div className="info-card">
-            <span className="label">📍 Área</span>
+            <span className="label">
+              <i className="bi bi-diagram-3-fill" aria-hidden="true"></i> Área
+            </span>
             <span className="value">{obtenerNombreArea(formador.areaId)}</span>
           </div>
           <div className="info-card">
-            <span className="label">📱 Teléfono</span>
+            <span className="label">
+              <i className="bi bi-telephone-fill" aria-hidden="true"></i> Teléfono
+            </span>
             <span className="value">{formador.telefono || "No registrado"}</span>
           </div>
           <div className="info-card">
-            <span className="label">🎓 Rol</span>
+            <span className="label">
+              <i className="bi bi-mortarboard-fill" aria-hidden="true"></i> Rol
+            </span>
             <span className="value">{formador.rol}</span>
           </div>
           <div className="info-card">
-            <span className="label">📅 Registro</span>
+            <span className="label">
+              <i className="bi bi-calendar3" aria-hidden="true"></i> Registro
+            </span>
             <span className="value">{formatearFecha(formador.fechaRegistro)}</span>
           </div>
         </div>
       </section>
 
       {/* Sección de Cursos */}
-      <section className="detalles-section cursos-section">
-        <h3>📚 Cursos Asignados ({cursos.length})</h3>
+      <section className="detalles-section">
+        <h3>
+          <i className="bi bi-journal-bookmark-fill" aria-hidden="true"></i> Cursos Asignados (
+          {cursos.length})
+        </h3>
         {cursos.length === 0 ? (
           <div className="empty-state">
-            <p>No hay cursos asignados para este formador</p>
+            <p>
+              <i className="bi bi-inbox" aria-hidden="true"></i> No hay cursos asignados para este
+              formador
+            </p>
           </div>
         ) : (
           <div className="cursos-grid">
@@ -220,8 +284,14 @@ export default function DetallesFormador() {
                 <h4>{curso.nombre}</h4>
                 <p className="curso-descripcion">{curso.descripcion}</p>
                 <div className="curso-meta">
-                  <span>👥 Participantes: {curso.participantes || 0}</span>
-                  <span>📅 Duración: {curso.duracion || "N/A"} horas</span>
+                  <span>
+                    <i className="bi bi-people-fill" aria-hidden="true"></i> Participantes:{" "}
+                    {curso.participantes || 0}
+                  </span>
+                  <span>
+                    <i className="bi bi-clock-fill" aria-hidden="true"></i> Duración:{" "}
+                    {curso.duracion || "N/A"} horas
+                  </span>
                 </div>
               </div>
             ))}
@@ -230,57 +300,81 @@ export default function DetallesFormador() {
       </section>
 
       {/* Sección de Evidencias */}
-      <section className="detalles-section evidencias-section">
-        <h3>📎 Evidencias Cargadas ({evidencias.length})</h3>
+      <section className="detalles-section">
+        <h3>
+          <i className="bi bi-paperclip" aria-hidden="true"></i> Evidencias Cargadas (
+          {evidencias.length})
+        </h3>
         {evidencias.length === 0 ? (
           <div className="empty-state">
-            <p>No hay evidencias cargadas</p>
+            <p>
+              <i className="bi bi-inbox" aria-hidden="true"></i> No hay evidencias cargadas
+            </p>
           </div>
         ) : (
           <div className="evidencias-list">
-            {evidencias.map((evidencia) => (
-              <div key={evidencia.id} className="evidencia-item">
-                <div className="evidencia-header">
-                  <div className="evidencia-nombre">
-                    <span className="icono">📄</span>
-                    <div>
-                      <p className="nombre">{evidencia.nombre || "Archivo sin nombre"}</p>
-                      <p className="fecha">{formatearFecha(evidencia.fechaCarga)}</p>
+            {evidencias.map((evidencia) => {
+              const badge = obtenerEstadoBadge(evidencia.estado);
+              return (
+                <div key={evidencia.id} className="evidencia-item">
+                  <div className="evidencia-header">
+                    <div className="evidencia-nombre">
+                      <span className="evidencia-icono">
+                        <i className="bi bi-file-earmark-text-fill" aria-hidden="true"></i>
+                      </span>
+                      <div>
+                        <p className="nombre">{evidencia.nombre || "Archivo sin nombre"}</p>
+                        <p className="fecha">
+                          <i className="bi bi-clock" aria-hidden="true"></i>{" "}
+                          {formatearFecha(evidencia.fechaCarga)}
+                        </p>
+                      </div>
                     </div>
+                    <span className={`evidencia-badge ${badge.clase}`}>
+                      <i className={`bi ${badge.icono}`} aria-hidden="true"></i>
+                      <span>{badge.texto}</span>
+                    </span>
                   </div>
-                  <span className={`badge ${obtenerEstadoBadge(evidencia.estado).clase}`}>
-                    {obtenerEstadoBadge(evidencia.estado).texto}
-                  </span>
+                  {evidencia.comentarios && (
+                    <div className="evidencia-comentarios">
+                      <p>
+                        <strong>Comentario:</strong> {evidencia.comentarios}
+                      </p>
+                    </div>
+                  )}
                 </div>
-                {evidencia.comentarios && (
-                  <div className="evidencia-comentarios">
-                    <p><strong>Comentario:</strong> {evidencia.comentarios}</p>
-                  </div>
-                )}
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>
 
       {/* Resumen Estadístico */}
-      <section className="detalles-section resumen-stats">
-        <h3>📊 Resumen de Estadísticas</h3>
-        <div className="stats-grid">
-          <div className="stat-card">
+      <section className="detalles-section">
+        <h3>
+          <i className="bi bi-bar-chart-line-fill" aria-hidden="true"></i> Resumen de Estadísticas
+        </h3>
+        <div className="detalles-stats-grid">
+          <div className="detalles-stat-card">
             <span className="stat-number">{evidencias.length}</span>
             <span className="stat-label">Total de Evidencias</span>
           </div>
-          <div className="stat-card aprobado">
-            <span className="stat-number">{evidencias.filter(e => e.estado === "aprobado").length}</span>
+          <div className="detalles-stat-card aprobado">
+            <span className="stat-number">
+              {evidencias.filter((e) => e.estado === "aprobado").length}
+            </span>
             <span className="stat-label">Aprobadas</span>
           </div>
-          <div className="stat-card pendiente">
-            <span className="stat-number">{evidencias.filter(e => e.estado === "pendiente").length}</span>
+          <div className="detalles-stat-card pendiente">
+            <span className="stat-number">
+              {evidencias.filter((e) => e.estado === "pendiente").length}
+            </span>
             <span className="stat-label">Pendientes</span>
           </div>
-          <div className="stat-card rechazado">
-            <span className="stat-number">{evidencias.filter(e => e.estado === "rechazado").length}</span>
+          <div className="detalles-stat-card rechazado">
+            <span className="stat-number">
+              {evidencias.filter((e) => e.estado === "rechazado").length}
+            </span>
             <span className="stat-label">Rechazadas</span>
           </div>
         </div>

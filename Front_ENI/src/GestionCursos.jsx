@@ -31,7 +31,7 @@ export default function GestionCursos() {
     areaId: "",
     fechaInicio: "",
     fechaFin: "",
-    tipoLanzamiento: "fecha", // "fecha", "cantidad", "ambos"
+    tipoLanzamiento: "fecha",
     maxPersonas: 0,
     fechaCierreInscripcion: ""
   });
@@ -100,11 +100,7 @@ export default function GestionCursos() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("handleSubmit - Iniciando envío del formulario");
-    console.log("FormData:", formData);
-    console.log("EditingCourse:", editingCourse);
 
-    // Validación manual antes del envío
     if (
       !formData.nombre ||
       !formData.descripcion ||
@@ -112,8 +108,6 @@ export default function GestionCursos() {
       formData.duracion <= 0 ||
       areasSeleccionadas.length === 0
     ) {
-      console.log("Validación fallida - campos faltantes o inválidos");
-      console.log("Datos del formulario:", formData);
       alert(
         "Por favor completa todos los campos requeridos correctamente. " +
           "La duración debe ser mayor a 0 y debes seleccionar al menos un área."
@@ -124,19 +118,15 @@ export default function GestionCursos() {
     try {
       const dataToSend = {
         ...formData,
-        // Enviamos un arreglo de áreas, similar al enfoque de notificaciones
         areaIds: areasSeleccionadas.map((a) => a.id)
       };
 
       if (editingCourse) {
-        console.log("Actualizando curso existente");
         await UpdateCourse(editingCourse.id, dataToSend);
       } else {
-        console.log("Creando nuevo curso");
-        const result = await CreateCourse(dataToSend);
-        console.log("Resultado de CreateCourse:", result);
+        await CreateCourse(dataToSend);
       }
-      console.log("Operación exitosa, cerrando modal");
+
       setShowForm(false);
       setEditingCourse(null);
       setFormData({
@@ -152,13 +142,12 @@ export default function GestionCursos() {
         maxPersonas: 0,
         fechaCierreInscripcion: ""
       });
-      // Reiniciar selección de áreas (múltiples)
       setAreasSeleccionadas([]);
       setAreaSeleccionTemporal("");
       loadCursos();
     } catch (error) {
       console.error("Error guardando curso:", error);
-      alert(`Error al guardar el curso: ${error.message || 'Error desconocido'}`);
+      alert(`Error al guardar el curso: ${error.message || "Error desconocido"}`);
     }
   };
 
@@ -171,20 +160,18 @@ export default function GestionCursos() {
       categoria: curso.categoria,
       nivel: curso.nivel,
       areaId: curso.areaId,
-      fechaInicio: curso.fechaInicio ? curso.fechaInicio.split('T')[0] : "",
-      fechaFin: curso.fechaFin ? curso.fechaFin.split('T')[0] : "",
+      fechaInicio: curso.fechaInicio ? curso.fechaInicio.split("T")[0] : "",
+      fechaFin: curso.fechaFin ? curso.fechaFin.split("T")[0] : "",
       tipoLanzamiento: curso.tipoLanzamiento || "fecha",
       maxPersonas: curso.maxPersonas || 0,
-      fechaCierreInscripcion: curso.fechaCierreInscripcion ? curso.fechaCierreInscripcion.split('T')[0] : ""
+      fechaCierreInscripcion: curso.fechaCierreInscripcion ? curso.fechaCierreInscripcion.split("T")[0] : ""
     });
 
     try {
-      // Intentamos obtener las áreas reales del curso desde el backend (many-to-many)
       const areasCurso = await GetCourseAreas(curso.id);
       if (Array.isArray(areasCurso) && areasCurso.length > 0) {
         setAreasSeleccionadas(areasCurso);
       } else if (curso.areaId) {
-        // Fallback: si no hay relación many-to-many todavía, usamos el areaId simple
         const areaBase = areas.find((a) => a.id === curso.areaId);
         setAreasSeleccionadas(areaBase ? [areaBase] : []);
       } else {
@@ -192,7 +179,6 @@ export default function GestionCursos() {
       }
     } catch (error) {
       console.error("Error obteniendo áreas del curso:", error);
-      // Fallback seguro
       if (curso.areaId) {
         const areaBase = areas.find((a) => a.id === curso.areaId);
         setAreasSeleccionadas(areaBase ? [areaBase] : []);
@@ -212,16 +198,14 @@ export default function GestionCursos() {
         loadCursos();
       } catch (error) {
         console.error("Error eliminando curso:", error);
-        alert(`Error al eliminar el curso: ${error.message || 'Error desconocido'}`);
+        alert(`Error al eliminar el curso: ${error.message || "Error desconocido"}`);
       }
     }
   };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-
-    // Convertir campos numéricos a números
-    const numericFields = ['duracion', 'maxPersonas'];
+    const numericFields = ["duracion", "maxPersonas"];
     const processedValue = numericFields.includes(name) ? parseFloat(value) || 0 : value;
 
     setFormData({
@@ -242,43 +226,47 @@ export default function GestionCursos() {
     }
   };
 
-  if (!usuario) return <p>Cargando...</p>;
+  const abrirModalNuevoCurso = () => {
+    setShowForm(true);
+    setEditingCourse(null);
+    setFormData({
+      nombre: "",
+      descripcion: "",
+      duracion: 0,
+      categoria: "",
+      nivel: "Básico",
+      areaId: "",
+      fechaInicio: "",
+      fechaFin: "",
+      tipoLanzamiento: "fecha",
+      maxPersonas: 0,
+      fechaCierreInscripcion: ""
+    });
+    setAreasSeleccionadas([]);
+    setAreaSeleccionTemporal("");
+  };
+
+  if (!usuario) return <p className="loading-text">Cargando...</p>;
 
   return (
     <div className="gestion-cursos-container">
       <header className="gestion-cursos-header">
         <div className="header-top">
           <div className="header-title-section">
-            <h2>📚 Gestión de Cursos</h2>
+            <h2>
+              <i className="bi bi-journal-bookmark-fill emoji-bounce" aria-hidden="true"></i> Gestión de Cursos
+            </h2>
             <p className="header-subtitle">Administra los cursos disponibles en la plataforma</p>
           </div>
           <div className="header-buttons">
-            <button className="btn-panel" onClick={() => navigate("/admin")}>
-              🏠 Panel de Usuario
+            <button className="btn-panel" onClick={() => navigate("/admin")} type="button">
+              <i className="bi bi-house-door-fill" aria-hidden="true"></i> Panel de Usuario
             </button>
             <button className="btn-anim" onClick={() => navigate("/upload-cursos")} type="button">
-              📥 Carga masiva
+              <i className="bi bi-cloud-upload-fill" aria-hidden="true"></i> Carga masiva
             </button>
-            <button className="btn-nuevo" onClick={() => {
-              setShowForm(true);
-              setEditingCourse(null);
-              setFormData({
-                nombre: "",
-                descripcion: "",
-                duracion: 0,
-                categoria: "",
-                nivel: "Básico",
-                areaId: "",
-                fechaInicio: "",
-                fechaFin: "",
-                tipoLanzamiento: "fecha",
-                maxPersonas: 0,
-                fechaCierreInscripcion: ""
-              });
-              setAreasSeleccionadas([]);
-              setAreaSeleccionTemporal("");
-            }}>
-              <span className="btn-icon-plus">+</span> Nuevo Curso
+            <button className="btn-nuevo" onClick={abrirModalNuevoCurso} type="button">
+              <i className="bi bi-plus-lg" aria-hidden="true"></i> Nuevo Curso
             </button>
           </div>
         </div>
@@ -309,11 +297,7 @@ export default function GestionCursos() {
                     onChange={handleInputChange}
                     required
                     rows="3"
-                    style={{
-                      maxHeight: "120px",
-                      overflowY: "auto",
-                      resize: "vertical",
-                    }}
+                    className="curso-textarea"
                     placeholder="Describe brevemente el contenido del curso..."
                   />
                 </div>
@@ -370,7 +354,7 @@ export default function GestionCursos() {
                 {/* Selector de áreas (múltiples) */}
                 <div className="form-group">
                   <label>Áreas / Redes del curso:</label>
-                  <div style={{ display: "flex", gap: "0.5rem" }}>
+                  <div className="area-selector-row">
                     <select
                       className="input-control"
                       value={areaSeleccionTemporal}
@@ -409,46 +393,11 @@ export default function GestionCursos() {
 
                   {/* Lista de áreas seleccionadas */}
                   {areasSeleccionadas.length > 0 && (
-                    <div
-                      style={{
-                        marginTop: "0.75rem",
-                        padding: "0.75rem 1rem",
-                        borderRadius: "8px",
-                        border: "1px solid #e0e0e0",
-                        background: "#f9fafb",
-                      }}
-                    >
-                      <p
-                        style={{
-                          margin: "0 0 0.5rem 0",
-                          fontSize: "0.9rem",
-                          fontWeight: 600,
-                          color: "#374151",
-                        }}
-                      >
-                        Áreas seleccionadas:
-                      </p>
-                      <div
-                        style={{
-                          display: "flex",
-                          flexWrap: "wrap",
-                          gap: "0.5rem",
-                        }}
-                      >
+                    <div className="areas-seleccionadas-box">
+                      <p className="areas-seleccionadas-title">Áreas seleccionadas:</p>
+                      <div className="areas-chips-list">
                         {areasSeleccionadas.map((a) => (
-                          <div
-                            key={a.id}
-                            style={{
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: "0.35rem",
-                              padding: "0.35rem 0.6rem",
-                              borderRadius: "999px",
-                              background: "#e0f2fe",
-                              color: "#0f172a",
-                              fontSize: "0.85rem",
-                            }}
-                          >
+                          <div key={a.id} className="area-chip">
                             <span>
                               {a.codigo} - {abbreviateAreaName(a.nombre || a.name || a.descripcion || a.codigo)}
                             </span>
@@ -459,14 +408,7 @@ export default function GestionCursos() {
                                   prev.filter((x) => x.id !== a.id)
                                 )
                               }
-                              style={{
-                                border: "none",
-                                background: "transparent",
-                                color: "#0f172a",
-                                cursor: "pointer",
-                                fontWeight: "bold",
-                                lineHeight: 1,
-                              }}
+                              className="area-chip-remove"
                               title="Quitar área"
                             >
                               ×
@@ -481,7 +423,9 @@ export default function GestionCursos() {
                 {/* Fechas del curso */}
                 <div className="form-row">
                   <div className="form-group">
-                    <label>📅 Fecha de Inicio:</label>
+                    <label>
+                      <i className="bi bi-calendar-event" aria-hidden="true"></i> Fecha de Inicio:
+                    </label>
                     <input
                       type="date"
                       name="fechaInicio"
@@ -491,7 +435,9 @@ export default function GestionCursos() {
                     />
                   </div>
                   <div className="form-group">
-                    <label>📅 Fecha de Finalización:</label>
+                    <label>
+                      <i className="bi bi-calendar-check" aria-hidden="true"></i> Fecha de Finalización:
+                    </label>
                     <input
                       type="date"
                       name="fechaFin"
@@ -504,7 +450,9 @@ export default function GestionCursos() {
 
                 {/* Tipo de lanzamiento */}
                 <div className="form-group">
-                  <label>🚀 Tipo de Lanzamiento:</label>
+                  <label>
+                    <i className="bi bi-rocket-takeoff" aria-hidden="true"></i> Tipo de Lanzamiento:
+                  </label>
                   <select
                     name="tipoLanzamiento"
                     value={formData.tipoLanzamiento}
@@ -520,13 +468,15 @@ export default function GestionCursos() {
                 {/* Campos condicionales según tipo de lanzamiento */}
                 {(formData.tipoLanzamiento === "fecha" || formData.tipoLanzamiento === "ambos") && (
                   <div className="form-group">
-                    <label>📆 Fecha de Cierre de Inscripción:</label>
+                    <label>
+                      <i className="bi bi-calendar-x" aria-hidden="true"></i> Fecha de Cierre de Inscripción:
+                    </label>
                     <input
                       type="date"
                       name="fechaCierreInscripcion"
                       value={formData.fechaCierreInscripcion}
                       onChange={handleInputChange}
-                      required={formData.tipoLanzamiento === "fecha" || formData.tipoLanzamiento === "ambos"}
+                      required
                     />
                     <small className="form-hint">Los usuarios podrán inscribirse hasta esta fecha</small>
                   </div>
@@ -534,13 +484,15 @@ export default function GestionCursos() {
 
                 {(formData.tipoLanzamiento === "cantidad" || formData.tipoLanzamiento === "ambos") && (
                   <div className="form-group">
-                    <label>👥 Máximo de Personas:</label>
+                    <label>
+                      <i className="bi bi-people-fill" aria-hidden="true"></i> Máximo de Personas:
+                    </label>
                     <input
                       type="number"
                       name="maxPersonas"
                       value={formData.maxPersonas}
                       onChange={handleInputChange}
-                      required={formData.tipoLanzamiento === "cantidad" || formData.tipoLanzamiento === "ambos"}
+                      required
                       min="1"
                       placeholder="Ej: 30"
                     />
@@ -552,10 +504,14 @@ export default function GestionCursos() {
                   <button type="submit" className="btn-guardar">
                     {editingCourse ? "Actualizar" : "Crear"} Curso
                   </button>
-                  <button type="button" className="btn-cancelar" onClick={() => {
-                    setShowForm(false);
-                    setEditingCourse(null);
-                  }}>
+                  <button
+                    type="button"
+                    className="btn-cancelar"
+                    onClick={() => {
+                      setShowForm(false);
+                      setEditingCourse(null);
+                    }}
+                  >
                     Cancelar
                   </button>
                 </div>
@@ -569,7 +525,7 @@ export default function GestionCursos() {
             <h3>Cursos Disponibles</h3>
             <div className="curso-count-badge">
               <span>{cursos.length}</span>
-              <small>{cursos.length === 1 ? 'curso' : 'cursos'}</small>
+              <small>{cursos.length === 1 ? "curso" : "cursos"}</small>
             </div>
           </div>
 
@@ -580,30 +536,13 @@ export default function GestionCursos() {
             </div>
           ) : cursos.length === 0 ? (
             <div className="empty-state">
-              <div className="empty-icon">📚</div>
+              <div className="empty-icon">
+                <i className="bi bi-journal-x" aria-hidden="true"></i>
+              </div>
               <h4>No hay cursos disponibles</h4>
               <p>Crea el primer curso para comenzar a gestionar tu catálogo educativo</p>
-              <button className="btn-nuevo-empty" onClick={() => {
-                setShowForm(true);
-                setEditingCourse(null);
-                setFormData({
-                  nombre: "",
-                  descripcion: "",
-                  duracion: 0,
-                  categoria: "",
-                  nivel: "Básico",
-                  areaId: "",
-                  fechaInicio: "",
-                  fechaFin: "",
-                  tipoLanzamiento: "fecha",
-                  maxPersonas: 0,
-                  fechaCierreInscripcion: ""
-                });
-                // Reiniciar selección de áreas (múltiples)
-                setAreasSeleccionadas([]);
-                setAreaSeleccionTemporal("");
-              }}>
-                + Crear Primer Curso
+              <button className="btn-nuevo-empty" onClick={abrirModalNuevoCurso} type="button">
+                <i className="bi bi-plus-lg" aria-hidden="true"></i> Crear Primer Curso
               </button>
             </div>
           ) : (
@@ -613,7 +552,7 @@ export default function GestionCursos() {
                   <div className="curso-card-header">
                     <div className="curso-header-info">
                       <h4>{curso.nombre}</h4>
-                      <span className={`categoria-badge categoria-${curso.categoria.toLowerCase().replace(/\s+/g, '-')}`}>
+                      <span className={`categoria-badge categoria-${curso.categoria.toLowerCase().replace(/\s+/g, "-")}`}>
                         {curso.categoria}
                       </span>
                     </div>
@@ -626,14 +565,14 @@ export default function GestionCursos() {
                     <p className="curso-descripcion">{curso.descripcion}</p>
                     <div className="curso-info-grid">
                       <div className="info-item">
-                        <span className="info-icon">⏱️</span>
+                        <i className="bi bi-clock-fill info-icon" aria-hidden="true"></i>
                         <div>
                           <span className="info-label">Duración</span>
                           <span className="info-value">{curso.duracion} horas</span>
                         </div>
                       </div>
                       <div className="info-item">
-                        <span className="info-icon">🏢</span>
+                        <i className="bi bi-building info-icon" aria-hidden="true"></i>
                         <div>
                           <span className="info-label">Área</span>
                           <span className="info-value">{getAreaLabel(curso.areaId)}</span>
@@ -641,7 +580,7 @@ export default function GestionCursos() {
                       </div>
                       {curso.fechaInicio && (
                         <div className="info-item">
-                          <span className="info-icon">📅</span>
+                          <i className="bi bi-calendar-event info-icon" aria-hidden="true"></i>
                           <div>
                             <span className="info-label">Inicio</span>
                             <span className="info-value">{formatDateLocal(curso.fechaInicio, "es-ES")}</span>
@@ -650,7 +589,7 @@ export default function GestionCursos() {
                       )}
                       {curso.fechaFin && (
                         <div className="info-item">
-                          <span className="info-icon">🏁</span>
+                          <i className="bi bi-flag-fill info-icon" aria-hidden="true"></i>
                           <div>
                             <span className="info-label">Fin</span>
                             <span className="info-value">{formatDateLocal(curso.fechaFin, "es-ES")}</span>
@@ -658,21 +597,20 @@ export default function GestionCursos() {
                         </div>
                       )}
                     </div>
-                    
+
                     {/* Contador de inscritos */}
-                    <div style={{ marginTop: '0.8rem', paddingTop: '0.8rem', borderTop: '1px solid #e0e0e0' }}>
-                      <div className="info-item" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                        <div style={{ display: 'flex', alignItems: 'center' }}>
-                          <span className="info-icon">👥</span>
-                          <span style={{ marginLeft: '0.5rem' }}>
+                    <div className="curso-inscritos-box">
+                      <div className="curso-inscritos-row">
+                        <div className="curso-inscritos-label">
+                          <i className="bi bi-people-fill" aria-hidden="true"></i>
+                          <span>
                             <strong>Inscritos activos:</strong> {curso.inscritosActivos || 0}
-                            {curso.maxPersonas ? ` / ${curso.maxPersonas}` : ''}
+                            {curso.maxPersonas ? ` / ${curso.maxPersonas}` : ""}
                           </span>
                         </div>
-                        {(curso.inscritosActivos > 0) && (
-                          <button 
-                            className="btn-editar" 
-                            style={{ padding: '0.3rem 0.6rem', fontSize: '0.85rem', margin: 0 }}
+                        {curso.inscritosActivos > 0 && (
+                          <button
+                            className="btn-editar btn-ver-lista-sm"
                             onClick={() => handleViewEnrollments(curso)}
                             type="button"
                           >
@@ -681,30 +619,45 @@ export default function GestionCursos() {
                         )}
                       </div>
                       {curso.cuposDisponibles !== null && curso.cuposDisponibles === 0 && (
-                        <span style={{ color: 'red', fontSize: '0.85rem', marginTop: '0.3rem', display: 'block' }}>
-                          ⚠️ Cupo lleno
+                        <span className="cupo-lleno-alerta">
+                          <i className="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Cupo lleno
                         </span>
                       )}
                     </div>
-                    
+
                     {/* Badge de tipo de lanzamiento */}
                     {curso.tipoLanzamiento && (
-                      <div style={{ marginTop: '0.8rem' }}>
+                      <div className="curso-lanzamiento-wrap">
                         <span className={`lanzamiento-badge ${curso.tipoLanzamiento}`}>
-                          {curso.tipoLanzamiento === 'fecha' && `📆 Cierre: ${curso.fechaCierreInscripcion ? formatDateLocal(curso.fechaCierreInscripcion, "es-ES") : 'N/A'}`}
-                          {curso.tipoLanzamiento === 'cantidad' && `👥 Máx: ${curso.maxPersonas || 0} personas`}
-                          {curso.tipoLanzamiento === 'ambos' && `📆 Cierre: ${curso.fechaCierreInscripcion ? formatDateLocal(curso.fechaCierreInscripcion, "es-ES") : 'N/A'} | 👥 Máx: ${curso.maxPersonas || 0}`}
+                          {curso.tipoLanzamiento === "fecha" && (
+                            <>
+                              <i className="bi bi-calendar-x" aria-hidden="true"></i> Cierre:{" "}
+                              {curso.fechaCierreInscripcion ? formatDateLocal(curso.fechaCierreInscripcion, "es-ES") : "N/A"}
+                            </>
+                          )}
+                          {curso.tipoLanzamiento === "cantidad" && (
+                            <>
+                              <i className="bi bi-people-fill" aria-hidden="true"></i> Máx: {curso.maxPersonas || 0} personas
+                            </>
+                          )}
+                          {curso.tipoLanzamiento === "ambos" && (
+                            <>
+                              <i className="bi bi-calendar-x" aria-hidden="true"></i> Cierre:{" "}
+                              {curso.fechaCierreInscripcion ? formatDateLocal(curso.fechaCierreInscripcion, "es-ES") : "N/A"} |{" "}
+                              <i className="bi bi-people-fill" aria-hidden="true"></i> Máx: {curso.maxPersonas || 0}
+                            </>
+                          )}
                         </span>
                       </div>
                     )}
                   </div>
 
                   <div className="curso-card-actions">
-                    <button className="btn-editar" onClick={() => handleEdit(curso)}>
-                      <span>✏️</span> Editar
+                    <button className="btn-editar" onClick={() => handleEdit(curso)} type="button">
+                      <i className="bi bi-pencil-square" aria-hidden="true"></i> Editar
                     </button>
-                    <button className="btn-eliminar" onClick={() => handleDelete(curso.id)}>
-                      <span>🗑️</span> Eliminar
+                    <button className="btn-eliminar" onClick={() => handleDelete(curso.id)} type="button">
+                      <i className="bi bi-trash3-fill" aria-hidden="true"></i> Eliminar
                     </button>
                   </div>
                 </div>
@@ -717,86 +670,40 @@ export default function GestionCursos() {
       {/* Modal de inscritos */}
       {showEnrollments && (
         <div className="modal-overlay" onClick={() => setShowEnrollments(false)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '700px' }}>
-            <h3 style={{ 
-              color: '#2c3e50', 
-              borderBottom: '3px solid #3498db', 
-              paddingBottom: '0.8rem',
-              marginBottom: '1.5rem'
-            }}>
-              👥 Inscritos en: {currentCourseTitle}
+          <div className="modal-content modal-content--wide" onClick={(e) => e.stopPropagation()}>
+            <h3>
+              <i className="bi bi-people-fill" aria-hidden="true"></i> Inscritos en: {currentCourseTitle}
             </h3>
             {currentEnrollments.length === 0 ? (
-              <p style={{ 
-                textAlign: 'center', 
-                padding: '2rem', 
-                color: '#666',
-                backgroundColor: '#f8f9fa',
-                borderRadius: '8px',
-                border: '1px solid #dee2e6'
-              }}>
+              <p className="modal-inscritos-empty">
                 No hay inscritos activos en este curso.
               </p>
             ) : (
               <div>
-                <div style={{ 
-                  backgroundColor: '#f1f3f5',
-                  padding: '0.8rem',
-                  borderRadius: '8px 8px 0 0',
-                  marginBottom: '0.5rem'
-                }}>
-                  <strong style={{ color: '#495057' }}>
-                    Total de inscritos: {currentEnrollments.length}
-                  </strong>
+                <div className="inscritos-summary-bar">
+                  Total de inscritos: {currentEnrollments.length}
                 </div>
-                <div style={{ 
-                  maxHeight: '400px', 
-                  overflowY: 'auto',
-                  border: '1px solid #dee2e6',
-                  borderRadius: '0 0 8px 8px'
-                }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                <div className="inscritos-table-wrapper">
+                  <table className="inscritos-table">
                     <thead>
-                      <tr style={{ 
-                        backgroundColor: '#4a90e2',
-                        color: 'white',
-                        textAlign: 'left',
-                        position: 'sticky',
-                        top: 0
-                      }}>
-                        <th style={{ padding: '1rem', fontWeight: '600' }}>Nombre Completo</th>
-                        <th style={{ padding: '1rem', fontWeight: '600' }}>Correo Electrónico</th>
-                        <th style={{ padding: '1rem', fontWeight: '600', textAlign: 'center' }}>Fecha Inscripción</th>
+                      <tr>
+                        <th>Nombre Completo</th>
+                        <th>Correo Electrónico</th>
+                        <th className="text-center">Fecha Inscripción</th>
                       </tr>
                     </thead>
                     <tbody>
                       {currentEnrollments.map((inscripcion, index) => (
-                        <tr 
-                          key={inscripcion.id || index} 
-                          style={{ 
-                            backgroundColor: index % 2 === 0 ? '#ffffff' : '#f8f9fa',
-                            borderBottom: '1px solid #dee2e6',
-                            transition: 'background-color 0.2s'
-                          }}
-                          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#e7f3ff'}
-                          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = index % 2 === 0 ? '#ffffff' : '#f8f9fa'}
-                        >
-                          <td style={{ padding: '1rem', color: '#2c3e50', fontWeight: '500' }}>
+                        <tr key={inscripcion.id || index}>
+                          <td className="inscrito-nombre">
                             {inscripcion.usuario.nombre} {inscripcion.usuario.apellido}
                           </td>
-                          <td style={{ padding: '1rem', fontSize: '0.9rem', color: '#495057' }}>
-                            {inscripcion.usuario.email}
-                          </td>
-                          <td style={{ 
-                            padding: '1rem', 
-                            fontSize: '0.9rem', 
-                            color: '#6c757d',
-                            textAlign: 'center'
-                          }}>
-                            {new Date(inscripcion.fecha_inscripcion).toLocaleDateString('es-ES', {
-                              day: '2-digit',
-                              month: '2-digit', 
-                              year: 'numeric'
+                          <td>{inscripcion.usuario.email}</td>
+                          <td className="text-center">
+                            {new Date(inscripcion.fecha_inscripcion).toLocaleDateString("es-ES", {
+                              day: "2-digit",
+                              month: "2-digit",
+                              year: "numeric"
                             })}
                           </td>
                         </tr>
@@ -806,8 +713,8 @@ export default function GestionCursos() {
                 </div>
               </div>
             )}
-            <div style={{ marginTop: '1.5rem', textAlign: 'right' }}>
-              <button className="btn-cancelar" onClick={() => setShowEnrollments(false)}>
+            <div className="modal-footer-right">
+              <button className="btn-cancelar" onClick={() => setShowEnrollments(false)} type="button">
                 Cerrar
               </button>
             </div>

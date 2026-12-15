@@ -10,25 +10,29 @@ export default function EnviarNotificacionPorArea() {
   const [mensaje, setMensaje] = useState("");
   const [asunto, setAsunto] = useState("");
   const [areas, setAreas] = useState([]);
-  const [estado, setEstado] = useState("");
+  const [estado, setEstado] = useState(null); // { tipo: 'ok' | 'warn' | 'error', texto: string }
   const [archivos, setArchivos] = useState([]);
   const [areasSeleccionadas, setAreasSeleccionadas] = useState([]);
   const [areaSeleccionTemporal, setAreaSeleccionTemporal] = useState("");
-  // const token = localStorage.getItem("token");
 
   useEffect(() => {
     fetch(apiUrl("/api/areas"))
       .then((res) => res.json())
       .then((data) => setAreas(data.areas || data))
-      .catch(() => setEstado("⚠️ No se pudieron cargar las áreas"));
+      .catch(() =>
+        setEstado({ tipo: "warn", texto: "No se pudieron cargar las áreas" })
+      );
   }, []);
 
   const enviarNotificacion = async () => {
     const token = localStorage.getItem("token");
     const areaIds = areasSeleccionadas.map((a) => a.id);
-  
+
     if (!areaIds.length || !asunto || !mensaje) {
-      setEstado("⚠️ Selecciona un área y escribe asunto y mensaje");
+      setEstado({
+        tipo: "warn",
+        texto: "Selecciona al menos un área y escribe asunto y mensaje",
+      });
       return;
     }
 
@@ -39,52 +43,57 @@ export default function EnviarNotificacionPorArea() {
       formData.append("mensaje", mensaje);
 
       archivos
-      .filter((a) => a.file)
-      .forEach((a) => {
-        formData.append("archivos", a.file);
-      });
+        .filter((a) => a.file)
+        .forEach((a) => {
+          formData.append("archivos", a.file);
+        });
 
-      const res = await fetch(
-        apiUrl("/api/usuarios/notificar-por-area"),
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-          body: formData,
-        }
-      );
+      const res = await fetch(apiUrl("/api/usuarios/notificar-por-area"), {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      });
 
       const data = await res.json();
 
       if (res.ok) {
-        setEstado(`✅ ${data.mensaje}`);
+        setEstado({ tipo: "ok", texto: data.mensaje });
         setMensaje("");
         setAsunto("");
         setAreasSeleccionadas([]);
         setArchivos([]);
       } else {
-        setEstado(`❌ ${data.mensaje || "Error al enviar notificación"}`);
+        setEstado({
+          tipo: "error",
+          texto: data.mensaje || "Error al enviar notificación",
+        });
       }
     } catch (err) {
       console.error(err);
-      setEstado("⚠️ Error de conexión con el servidor");
+      setEstado({
+        tipo: "warn",
+        texto: "Error de conexión con el servidor",
+      });
     }
   };
 
   return (
     <div className="notificacion-page">
       <div className="notificacion-card">
-        <h2 className="notificacion-title">🔔 Enviar notificación por Red</h2>
+        <h2 className="notificacion-title">
+          <i className="bi bi-bell-fill emoji-bounce" aria-hidden="true"></i> Enviar notificación por Red
+        </h2>
         <p className="notificacion-subtitle">
           Selecciona una red de conocimiento y escribe el mensaje que recibirán
           sus usuarios.
         </p>
 
-        {/* Selector de áreas + botón Agregar */}
+        {/* Selector de áreas + botones */}
         <div className="form-group">
           <label>Red / Área</label>
-          <div style={{ display: "flex", gap: "0.5rem" }}>
+          <div className="area-selector-row">
             <select
               className="input-control"
               value={areaSeleccionTemporal}
@@ -118,74 +127,43 @@ export default function EnviarNotificacionPorArea() {
                 setAreaSeleccionTemporal("");
               }}
             >
-              Agregar
+              <i className="bi bi-plus-lg" aria-hidden="true"></i> Agregar
             </button>
 
             <button
               type="button"
-              className="btn-anim"
-              style={{ backgroundColor: "#10b981", marginLeft: "0.5rem" }}
+              className="btn-anim btn-notificar-todos"
               onClick={() => {
-                // Seleccionar todas las áreas que aún no están agregadas
                 const areasFaltantes = areas.filter(
                   (a) => !areasSeleccionadas.some((sel) => sel.id === a.id)
                 );
                 if (areasFaltantes.length > 0) {
                   setAreasSeleccionadas((prev) => [...prev, ...areasFaltantes]);
-                  setEstado("✅ Se seleccionaron todas las áreas");
+                  setEstado({
+                    tipo: "ok",
+                    texto: "Se seleccionaron todas las áreas",
+                  });
                 } else {
-                  setEstado("⚠️ Ya están todas las áreas seleccionadas");
+                  setEstado({
+                    tipo: "warn",
+                    texto: "Ya están todas las áreas seleccionadas",
+                  });
                 }
               }}
             >
-              Notificar a todos
+              <i className="bi bi-broadcast" aria-hidden="true"></i> Notificar a todos
             </button>
           </div>
         </div>
 
-        {/* Cuadro bonito con áreas seleccionadas */}
+        {/* Cuadro con áreas seleccionadas (reutiliza clases de global.css) */}
         {areasSeleccionadas.length > 0 && (
-          <div
-            style={{
-              marginTop: "0.75rem",
-              padding: "0.75rem 1rem",
-              borderRadius: "8px",
-              border: "1px solid #e0e0e0",
-              background: "#f9fafb",
-            }}
-          >
-            <p
-              style={{
-                margin: "0 0 0.5rem 0",
-                fontSize: "0.9rem",
-                fontWeight: 600,
-                color: "#374151",
-              }}
-            >
-              Áreas seleccionadas:
-            </p>
+          <div className="areas-seleccionadas-box">
+            <p className="areas-seleccionadas-title">Áreas seleccionadas:</p>
 
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: "0.5rem",
-              }}
-            >
+            <div className="areas-chips-list">
               {areasSeleccionadas.map((a) => (
-                <div
-                  key={a.id}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "0.35rem",
-                    padding: "0.35rem 0.6rem",
-                    borderRadius: "999px",
-                    background: "#e0f2fe",
-                    color: "#0f172a",
-                    fontSize: "0.85rem",
-                  }}
-                >
+                <div key={a.id} className="area-chip">
                   <span>
                     {a.codigo} - {abbreviateAreaName(a.nombre || a.name || a.descripcion || a.codigo)}
                   </span>
@@ -196,14 +174,7 @@ export default function EnviarNotificacionPorArea() {
                         prev.filter((x) => x.id !== a.id)
                       )
                     }
-                    style={{
-                      border: "none",
-                      background: "transparent",
-                      color: "#0f172a",
-                      cursor: "pointer",
-                      fontWeight: "bold",
-                      lineHeight: 1,
-                    }}
+                    className="area-chip-remove"
                     title="Quitar área"
                   >
                     ×
@@ -215,7 +186,7 @@ export default function EnviarNotificacionPorArea() {
         )}
 
         {/* Asunto */}
-        <div className="form-group" style={{ marginTop: "1rem" }}>
+        <div className="form-group">
           <label>Asunto</label>
           <input
             className="input-control"
@@ -240,19 +211,12 @@ export default function EnviarNotificacionPorArea() {
 
         {/* PDFs */}
         <div className="form-group">
-          <label>Adjuntar PDFs (máx. 5)</label>
+          <label>
+            <i className="bi bi-paperclip" aria-hidden="true"></i> Adjuntar PDFs (máx. 5)
+          </label>
 
-          {/* Lista de inputs de archivo */}
           {archivos.map((item) => (
-            <div
-              key={item.id}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "0.5rem",
-                marginBottom: "0.5rem",
-              }}
-            >
+            <div key={item.id} className="pdf-upload-row">
               <input
                 className="input-control"
                 type="file"
@@ -260,15 +224,13 @@ export default function EnviarNotificacionPorArea() {
                 onChange={(e) => {
                   const file = e.target.files[0] || null;
                   setArchivos((prev) =>
-                    prev.map((a) =>
-                      a.id === item.id ? { ...a, file } : a
-                    )
+                    prev.map((a) => (a.id === item.id ? { ...a, file } : a))
                   );
                 }}
               />
               {item.file && (
-                <span style={{ fontSize: "0.8rem" }}>
-                  {item.file.name}
+                <span className="pdf-file-badge">
+                  <i className="bi bi-file-earmark-pdf-fill" aria-hidden="true"></i> {item.file.name}
                 </span>
               )}
               <button
@@ -278,12 +240,11 @@ export default function EnviarNotificacionPorArea() {
                   setArchivos((prev) => prev.filter((a) => a.id !== item.id))
                 }
               >
-                Quitar
+                <i className="bi bi-trash3-fill" aria-hidden="true"></i> Quitar
               </button>
             </div>
           ))}
 
-          {/* Botón para añadir una nueva fila de PDF */}
           {archivos.length < 5 && (
             <button
               type="button"
@@ -295,37 +256,51 @@ export default function EnviarNotificacionPorArea() {
                 ]);
               }}
             >
-              + Agregar PDF
+              <i className="bi bi-file-earmark-plus-fill" aria-hidden="true"></i> Agregar PDF
             </button>
           )}
 
           {archivos.length > 0 && (
-            <p style={{ fontSize: "0.85rem", marginTop: "0.25rem" }}>
+            <p className="pdf-counter-text">
               Archivos: {archivos.filter((a) => a.file).length} / 5 seleccionados
             </p>
           )}
         </div>
-
 
         {/* Botones */}
         <div className="notificacion-actions">
           <button
             type="button"
             className="btn-panel"
-            onClick={() => navigate(esAdmin ? "/administrador" : "/usuario")}>
-            🏠 Panel de Usuario
+            onClick={() => navigate(esAdmin ? "/administrador" : "/usuario")}
+          >
+            <i className="bi bi-house-door-fill" aria-hidden="true"></i> Panel de Usuario
           </button>
-          
+
           <button
             className="btn-anim btn-notificacion"
             type="button"
             onClick={enviarNotificacion}
           >
-            Enviar Notificación
+            <i className="bi bi-send-fill" aria-hidden="true"></i> Enviar Notificación
           </button>
         </div>
 
-        {estado && <p className="notificacion-estado">{estado}</p>}
+        {estado && (
+          <p className={`notificacion-estado notificacion-estado--${estado.tipo}`}>
+            <i
+              className={`bi ${
+                estado.tipo === "ok"
+                  ? "bi-check-circle-fill"
+                  : estado.tipo === "error"
+                    ? "bi-x-circle-fill"
+                    : "bi-exclamation-triangle-fill"
+              }`}
+              aria-hidden="true"
+            ></i>
+            <span>{estado.texto}</span>
+          </p>
+        )}
       </div>
     </div>
   );

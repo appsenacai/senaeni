@@ -2,9 +2,12 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiUrl } from "./config/api";
 
+const DRIVE_EVIDENCIAS_URL =
+  "https://drive.google.com/drive/u/0/folders/1Bx5FZ7aEECGqisCFeeNcozHSjJz5P-IV";
+
 export default function SubirEvidencias() {
   const navigate = useNavigate();
-  const [estado, setEstado] = useState("");
+  const [estado, setEstado] = useState(null); // { tipo: 'ok' | 'error', texto: string }
   const [enviando, setEnviando] = useState(false);
 
   const [formulario, setFormulario] = useState({
@@ -20,55 +23,34 @@ export default function SubirEvidencias() {
   useEffect(() => {
     const usuario = JSON.parse(localStorage.getItem("usuario") || "{}");
 
-    // Si no hay datos, hace fetch al endpoint de perfil
     if (!usuario.documento || !usuario.nombre) {
       const token = localStorage.getItem("token");
       fetch(apiUrl("/api/usuarios/perfil"), {
-        headers: { Authorization: `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` },
       })
-        .then(res => res.json())
-        .then(data => {
-          console.log("=== DATOS DEL SERVIDOR /perfil ===");
-          console.log("Respuesta completa:", data);
-          console.log("Documento:", data.documento);
-          console.log("Nombre:", data.nombre);
-          console.log("Regional ID:", data.regionalId);
-          console.log("Regional Nombre:", data.regionalNombre);
-          console.log("Centro ID:", data.centroFormacionId);
-          console.log("Centro Nombre:", data.centroNombre);
-
+        .then((res) => res.json())
+        .then((data) => {
           if (data.documento || data.id) {
-            // Mapear los campos para mantener compatibilidad con el formato del login
             const usuarioActualizado = {
               ...data,
               regionalNor: data.regionalNombre,
               centroForm: data.centroFormacionId,
-              centroNoml: data.centroNombre
+              centroNoml: data.centroNombre,
             };
             localStorage.setItem("usuario", JSON.stringify(usuarioActualizado));
             cargarFormulario(usuarioActualizado);
           }
         })
-        .catch(error => console.error("Error al obtener perfil:", error));
+        .catch((error) => console.error("Error al obtener perfil:", error));
     } else {
       cargarFormulario(usuario);
     }
   }, []);
 
   const cargarFormulario = (usuario) => {
-    // Normalizar - aceptar tanto del login (regionalNor) como del /perfil (regionalNombre)
     const regionalNom = usuario.regionalNombre || usuario.regionalNor || "";
     const centroId = usuario.centroFormacionId || usuario.centroForm || "";
     const centroNom = usuario.centroNombre || usuario.centroNoml || "";
-
-    console.log("Cargando formulario con:", {
-      documento: usuario.documento,
-      nombre: usuario.nombre,
-      regionalId: usuario.regionalId,
-      regionalNombre: regionalNom,
-      centroFormacionId: centroId,
-      centroNombre: centroNom,
-    });
 
     setFormulario({
       documento: usuario.documento || "",
@@ -87,16 +69,18 @@ export default function SubirEvidencias() {
     return (
       <div className="notificacion-page">
         <div className="notificacion-card">
-          <h2 className="notificacion-title">📎 Reporte</h2>
+          <h2 className="notificacion-title">
+            <i className="bi bi-cloud-arrow-up-fill" aria-hidden="true"></i> Reporte de Evidencias
+          </h2>
           <p className="notificacion-subtitle">
-            Los administradores no diligencian reportes.
+            Los administradores no diligencian reportes de evidencias.
           </p>
           <button
             type="button"
             className="btn-panel"
             onClick={() => navigate("/administrador")}
           >
-            🏠 Panel de Usuario
+            <i className="bi bi-house-door-fill" aria-hidden="true"></i> Panel de Usuario
           </button>
         </div>
       </div>
@@ -107,7 +91,7 @@ export default function SubirEvidencias() {
     const token = localStorage.getItem("token");
 
     setEnviando(true);
-    setEstado("");
+    setEstado(null);
 
     try {
       const res = await fetch(apiUrl("/api/usuarios/reportes"), {
@@ -122,17 +106,26 @@ export default function SubirEvidencias() {
       const data = await res.json();
 
       if (res.ok) {
-        setEstado(`✅ ${data.mensaje}`);
+        setEstado({
+          tipo: "ok",
+          texto: data.mensaje || "Reporte enviado correctamente",
+        });
         setFormulario((prev) => ({
           ...prev,
           descripcion: "",
         }));
       } else {
-        setEstado(`❌ ${data.mensaje || "Error al enviar el reporte"}`);
+        setEstado({
+          tipo: "error",
+          texto: data.mensaje || "Error al enviar el reporte",
+        });
       }
     } catch (error) {
       console.error("Error al enviar reporte:", error);
-      setEstado("❌ Error al enviar el reporte");
+      setEstado({
+        tipo: "error",
+        texto: "Error de conexión al enviar el reporte",
+      });
     } finally {
       setEnviando(false);
     }
@@ -141,57 +134,91 @@ export default function SubirEvidencias() {
   return (
     <div className="notificacion-page">
       <div className="notificacion-card">
-        <h2 className="notificacion-title">📎 Reporte de Información</h2>
+        <h2 className="notificacion-title">
+          <i className="bi bi-cloud-arrow-up-fill emoji-bounce" aria-hidden="true"></i>{" "}
+          Reporte de Información y Evidencias
+        </h2>
         <p className="notificacion-subtitle">
-          Información del instructor cargada automáticamente.
+          Información institucional del instructor cargada automáticamente.
         </p>
 
-        <div className="form-group">
+        <div className="form-group evidencias-drive-box">
           <label>
-            Para cargar tu evidencia entra a este enlace y busca tu nombre:
+            <i className="bi bi-folder2-open" aria-hidden="true"></i> Para cargar tu evidencia entra a este enlace y busca tu nombre:
           </label>
 
-          <input
-            className="input-control"
-            value="https://drive.google.com/drive/u/0/folders/1Bx5FZ7aEECGqisCFeeNcozHSjJz5P-IV"
-            readOnly
-          />
+          <div className="evidencias-drive-row">
+            <input
+              className="input-control"
+              value={DRIVE_EVIDENCIAS_URL}
+              readOnly
+            />
 
-          <button
-            onClick={() => window.open("https://drive.google.com/drive/u/0/folders/1Bx5FZ7aEECGqisCFeeNcozHSjJz5P-IV", "_blank")}
-          >
-            Abrir enlace
-          </button>
+            <button
+              type="button"
+              className="btn-abrir-drive"
+              onClick={() => window.open(DRIVE_EVIDENCIAS_URL, "_blank", "noopener,noreferrer")}
+            >
+              <i className="bi bi-box-arrow-up-right" aria-hidden="true"></i> Abrir enlace
+            </button>
+          </div>
         </div>
+
         {/* CAMPOS AUTOMÁTICOS */}
-        <div className="form-group">
-          <label>Documento</label>
-          <input className="input-control" value={formulario.documento} readOnly />
-        </div>
+        <div className="evidencias-datos-grid">
+          <div className="form-group">
+            <label>Documento</label>
+            <input
+              className="input-control input-control--readonly"
+              value={formulario.documento}
+              readOnly
+            />
+          </div>
 
-        <div className="form-group">
-          <label>Nombre</label>
-          <input className="input-control" value={formulario.nombre} readOnly />
-        </div>
+          <div className="form-group">
+            <label>Nombre</label>
+            <input
+              className="input-control input-control--readonly"
+              value={formulario.nombre}
+              readOnly
+            />
+          </div>
 
-        <div className="form-group">
-          <label>Código Regional</label>
-          <input className="input-control" value={formulario.codRegional} readOnly />
-        </div>
+          <div className="form-group">
+            <label>Código Regional</label>
+            <input
+              className="input-control input-control--readonly"
+              value={formulario.codRegional}
+              readOnly
+            />
+          </div>
 
-        <div className="form-group">
-          <label>Regional</label>
-          <input className="input-control" value={formulario.regional} readOnly />
-        </div>
+          <div className="form-group">
+            <label>Regional</label>
+            <input
+              className="input-control input-control--readonly"
+              value={formulario.regional}
+              readOnly
+            />
+          </div>
 
-        <div className="form-group">
-          <label>Código Centro</label>
-          <input className="input-control" value={formulario.codCentro} readOnly />
-        </div>
+          <div className="form-group">
+            <label>Código Centro</label>
+            <input
+              className="input-control input-control--readonly"
+              value={formulario.codCentro}
+              readOnly
+            />
+          </div>
 
-        <div className="form-group">
-          <label>Centro de Formación</label>
-          <input className="input-control" value={formulario.centroFormacion} readOnly />
+          <div className="form-group">
+            <label>Centro de Formación</label>
+            <input
+              className="input-control input-control--readonly"
+              value={formulario.centroFormacion}
+              readOnly
+            />
+          </div>
         </div>
 
         {/* CAMPO EDITABLE */}
@@ -200,6 +227,7 @@ export default function SubirEvidencias() {
           <textarea
             className="input-control textarea-control"
             rows={3}
+            placeholder="Describe brevemente las evidencias cargadas o novedades del reporte..."
             value={formulario.descripcion}
             onChange={(e) =>
               setFormulario({ ...formulario, descripcion: e.target.value })
@@ -207,21 +235,34 @@ export default function SubirEvidencias() {
           />
         </div>
 
-        {estado && <p className="notificacion-estado">{estado}</p>}
+        {estado && (
+          <p className={`notificacion-estado notificacion-estado--${estado.tipo}`}>
+            <i
+              className={`bi ${
+                estado.tipo === "ok" ? "bi-check-circle-fill" : "bi-x-circle-fill"
+              }`}
+              aria-hidden="true"
+            ></i>
+            <span>{estado.texto}</span>
+          </p>
+        )}
 
-        <div className="notificacion-actions" style={{ marginTop: "1.5rem" }}>
+        <div className="notificacion-actions">
           <button
+            type="button"
             className="btn-panel"
             onClick={() => navigate("/usuario")}
           >
-            🏠 Panel de Usuario
+            <i className="bi bi-house-door-fill" aria-hidden="true"></i> Panel de Usuario
           </button>
 
           <button
+            type="button"
             className="btn-anim btn-notificacion"
             onClick={enviarReporte}
             disabled={enviando}
           >
+            <i className="bi bi-send-fill" aria-hidden="true"></i>{" "}
             {enviando ? "Enviando…" : "Enviar reporte"}
           </button>
         </div>

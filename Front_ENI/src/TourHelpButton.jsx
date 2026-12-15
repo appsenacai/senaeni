@@ -36,7 +36,7 @@ export default function TourHelpButton() {
       title="Ver guia de uso"
       aria-label="Abrir guia de ayuda"
     >
-      <span className="btn-tour-icon" aria-hidden="true">❔</span>
+      <span className="btn-tour-icon bi bi-question-circle" aria-hidden="true"></span>
       <span className="btn-tour-text">Ayuda</span>
     </button>
   );

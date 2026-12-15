@@ -13,6 +13,7 @@ export default function Usuario() {
   const [loading, setLoading] = useState(true);
   const [notificacionesNoLeidas, setNotificacionesNoLeidas] = useState(0);
   const [toastAprobacion, setToastAprobacion] = useState("");
+  const [menuAbierto, setMenuAbierto] = useState(false);
   const toastTimeoutRef = useRef(null);
 
   const mostrarPopupAprobacion = (notificaciones = []) => {
@@ -28,7 +29,10 @@ export default function Usuario() {
       .filter((n) => {
         const asunto = String(n.asunto || "").toLowerCase();
         const mensaje = String(n.mensaje || "").toLowerCase();
-        return asunto.includes("evidencia aprobada") || (mensaje.includes("evidencia") && mensaje.includes("aprobada"));
+        return (
+          asunto.includes("evidencia aprobada") ||
+          (mensaje.includes("evidencia") && mensaje.includes("aprobada"))
+        );
       })
       .sort((a, b) => Number(a.id) - Number(b.id));
 
@@ -36,7 +40,7 @@ export default function Usuario() {
     if (nuevas.length === 0) return;
 
     const ultima = nuevas[nuevas.length - 1];
-    setToastAprobacion("Su evidencia a sido aprobada por el administrador");
+    setToastAprobacion("Su evidencia ha sido aprobada por el administrador");
     if (toastTimeoutRef.current) {
       clearTimeout(toastTimeoutRef.current);
     }
@@ -59,19 +63,18 @@ export default function Usuario() {
     }
   }, [navigate]);
 
-  // Cargar contador de notificaciones no leídas
   useEffect(() => {
     const cargarNotificacionesNoLeidas = async () => {
       const token = localStorage.getItem("token");
       if (!token) return;
-      
+
       try {
         const res = await fetch(apiUrl("/api/usuarios/mis-notificaciones"), {
           headers: { Authorization: `Bearer ${token}` },
         });
         const data = await res.json();
         const notificaciones = data.notificaciones || [];
-        const noLeidas = notificaciones.filter(n => !n.leida).length;
+        const noLeidas = notificaciones.filter((n) => !n.leida).length;
         setNotificacionesNoLeidas(noLeidas);
         mostrarPopupAprobacion(notificaciones);
       } catch (error) {
@@ -80,7 +83,6 @@ export default function Usuario() {
     };
 
     cargarNotificacionesNoLeidas();
-    // Actualizar cada 30 segundos
     const interval = setInterval(cargarNotificacionesNoLeidas, 30000);
     return () => clearInterval(interval);
   }, []);
@@ -93,7 +95,6 @@ export default function Usuario() {
     };
   }, []);
 
-  // Función para formatear el contador
   const formatearContador = (cantidad) => {
     if (cantidad > 99) return "99+";
     return cantidad.toString();
@@ -103,7 +104,7 @@ export default function Usuario() {
     try {
       const datosUsuario = JSON.parse(localStorage.getItem("usuario"));
       let cursosData = [];
-      
+
       if (datosUsuario?.rol === "Formador" && datosUsuario?.areaId) {
         try {
           cursosData = await GetCoursesByArea(datosUsuario.areaId);
@@ -114,10 +115,10 @@ export default function Usuario() {
       } else {
         cursosData = await GetAllCourses();
       }
-      
+
       const inscripcionesData = await GetUserEnrollments();
-      setCursosDisponibles(Array.isArray(cursosData) ? cursosData.slice(0, 3) : []);
-      setMisInscripciones(inscripcionesData);
+      setCursosDisponibles(Array.isArray(cursosData) ? cursosData : []);
+      setMisInscripciones(Array.isArray(inscripcionesData) ? inscripcionesData : []);
     } catch (error) {
       console.error("Error cargando datos de cursos:", error);
     } finally {
@@ -132,33 +133,17 @@ export default function Usuario() {
     navigate("/login");
   };
 
-  const irACursosDisponibles = () => {
-    navigate("/cursos-disponibles");
-  };
+  if (!usuario) return <p className="loading-text">Cargando...</p>;
 
-  const irAMisNotificaciones = () => {
-    navigate("/mis-notificaciones");
-  };
-
-  const irASubirEvidencias = () => {
-    navigate("/subir-evidencias");
-  };
-
-  const irAVerificarMisCursos = () => {
-    navigate("/verificar-mis-cursos");
-  };
-
-  const irAConfiguracion = () => {
-    navigate("/configuracion");
-  };
-
-  if (!usuario) return <p>Cargando...</p>;
+  const esFormador = usuario.rol === "Formador";
 
   return (
     <div className="usuario-container">
       {toastAprobacion && (
         <div className="toast-aprobacion-evidencia" role="status" aria-live="polite">
-          <span className="toast-aprobacion-icon">✅</span>
+          <span className="toast-aprobacion-icon">
+            <i className="bi bi-check-circle-fill" aria-hidden="true"></i>
+          </span>
           <span>{toastAprobacion}</span>
           <button
             type="button"
@@ -172,104 +157,154 @@ export default function Usuario() {
               }
             }}
           >
-            ×
+            <i className="bi bi-x" aria-hidden="true"></i>
           </button>
         </div>
       )}
+
       <header className="usuario-header">
-        <h2>Bienvenido, {usuario.nombre}, {usuario.rol} 🤖</h2>
+        <div className="admin-top">
+          <div className="admin-welcome">
+            <h2 className="welcome-text">
+              Bienvenido, {usuario.nombre} ({usuario.rol}){" "}
+              <i className="bi bi-person-badge emoji-bounce" aria-hidden="true"></i>
+            </h2>
+          </div>
 
-        <div className="header-buttons">
-
-          {/* ✅ NUEVO BOTÓN */}
-          <button className="btn-cursos" onClick={irACursosDisponibles}>
-            📚 Cursos disponibles
+          <button
+            className="menu-toggle"
+            type="button"
+            aria-label="Abrir o cerrar menú"
+            onClick={() => setMenuAbierto((prev) => !prev)}
+          >
+            <i className={`bi ${menuAbierto ? "bi-x-lg" : "bi-list"}`} aria-hidden="true"></i>
           </button>
 
-          {usuario.rol === "Formador" && (
-            <button className="btn-mis-cursos" onClick={irAVerificarMisCursos}>
-              📋 Verificar mis cursos
+          <div className={`header-buttons ${menuAbierto ? "active" : ""}`}>
+            <button
+              className="btn-anim btn-con-badge"
+              type="button"
+              onClick={() => navigate("/mis-notificaciones")}
+            >
+              <i className="bi bi-app-indicator" aria-hidden="true"></i>
+              <span>Mis notificaciones</span>
+              {notificacionesNoLeidas > 0 && (
+                <span className="notification-badge">
+                  {formatearContador(notificacionesNoLeidas)}
+                </span>
+              )}
             </button>
-          )}
 
-          <button className="btn-notificaciones btn-con-badge" onClick={irAMisNotificaciones}>
-            Ver notificaciones
-            {notificacionesNoLeidas > 0 && (
-              <span className="notification-badge">{formatearContador(notificacionesNoLeidas)}</span>
-            )}
-          </button>
-
-          <button className="btn-evidencias" onClick={irASubirEvidencias}>
-            Subir evidencias
-          </button>
-
-          <button className="btn-configuracion" onClick={irAConfiguracion}>
-            Configuración
-          </button>
-
-          <button className="btn-cerrar" onClick={cerrarSesion}>
-            Cerrar sesión
-          </button>
+            <button
+              className="btn-anim btn-cerrar"
+              type="button"
+              onClick={cerrarSesion}
+            >
+              <i className="bi bi-box-arrow-right" aria-hidden="true"></i>
+              <span>Cerrar sesión</span>
+            </button>
+          </div>
         </div>
       </header>
 
-      <main className="usuario-main">
-        <div className="dashboard-section">
+      <main className="usuario-main usuario-main--dashboard">
+        <h3>
+          Panel de {usuario.rol} <i className="bi bi-grid-1x2-fill" aria-hidden="true"></i>
+        </h3>
 
-          <div className="dashboard-card">
-            <h3>📚 Mis Cursos</h3>
-            {loading ? (
-              <p>Cargando...</p>
-            ) : misInscripciones.length === 0 ? (
-              <p>Aún no te has inscrito a ningún curso.</p>
+        <div className="dashboard-grid">
+          <button
+            className="dashboard-card clickable-card"
+            type="button"
+            onClick={() =>
+              navigate(esFormador ? "/verificar-mis-cursos" : "/cursos-disponibles")
+            }
+          >
+            <div className="card-icon">
+              <i
+                className={`bi ${esFormador ? "bi-clipboard2-check-fill" : "bi-journal-check"}`}
+                aria-hidden="true"
+              ></i>
+            </div>
+            <h4>{esFormador ? "Mis Cursos Asignados" : "Mis Inscripciones"}</h4>
+            <p>
+              {esFormador
+                ? "Verifica los cursos asignados a tu área de formación"
+                : "Consulta el estado y detalle de tus cursos inscritos"}
+            </p>
+            {esFormador ? (
+              <span className="usuario-card-meta usuario-card-meta--formador">
+                <i className="bi bi-person-workspace" aria-hidden="true"></i> Vista Formador
+              </span>
             ) : (
-              <div className="cursos-inscritos">
-                <p>
-                  Tienes <strong>{misInscripciones.length}</strong> curso
-                  {misInscripciones.length !== 1 ? 's' : ''} activo
-                  {misInscripciones.length !== 1 ? 's' : ''}
-                </p>
-                <button className="btn-ver-detalles" onClick={irACursosDisponibles}>
-                  Ver detalles
-                </button>
-              </div>
+              <span className="usuario-card-meta">
+                {loading
+                  ? "Cargando..."
+                  : `${misInscripciones.length} inscrito${misInscripciones.length !== 1 ? "s" : ""}`}
+              </span>
             )}
-          </div>
+            <div className="card-hover-indicator">
+              <i className="bi bi-arrow-right-circle-fill" aria-hidden="true"></i>
+            </div>
+          </button>
 
-          <div className="dashboard-card">
-            <h3>🎓 Cursos Disponibles</h3>
-            {loading ? (
-              <p>Cargando cursos...</p>
-            ) : cursosDisponibles.length === 0 ? (
-              <p>No hay cursos disponibles en este momento.</p>
-            ) : (
-              <div className="cursos-preview">
-                <p>
-                  Descubre <strong>{cursosDisponibles.length}</strong> curso
-                  {cursosDisponibles.length !== 1 ? 's' : ''} disponible
-                  {cursosDisponibles.length !== 1 ? 's' : ''}
-                </p>
+          <button
+            className="dashboard-card clickable-card"
+            type="button"
+            onClick={() => navigate("/cursos-disponibles")}
+          >
+            <div className="card-icon">
+              <i className="bi bi-mortarboard-fill" aria-hidden="true"></i>
+            </div>
+            <h4>Cursos Disponibles</h4>
+            <p>
+              {esFormador
+                ? "Explora los cursos habilitados para tu red e inscríbete"
+                : "Explora la oferta formativa e inscríbete a nuevos cursos"}
+            </p>
+            <span className="usuario-card-meta">
+              {loading
+                ? "Cargando..."
+                : `${cursosDisponibles.length} disponible${cursosDisponibles.length !== 1 ? "s" : ""}`}
+            </span>
+            <div className="card-hover-indicator">
+              <i className="bi bi-arrow-right-circle-fill" aria-hidden="true"></i>
+            </div>
+          </button>
 
-                <div className="cursos-list">
-                  {cursosDisponibles.map((curso) => (
-                    <div key={curso.id} className="curso-preview-item">
-                      <span className="curso-nombre">{curso.nombre}</span>
-                      <span className="curso-nivel">{curso.nivel}</span>
-                    </div>
-                  ))}
-                </div>
+          <button
+            className="dashboard-card clickable-card"
+            type="button"
+            onClick={() => navigate("/subir-evidencias")}
+          >
+            <div className="card-icon">
+              <i className="bi bi-cloud-arrow-up-fill" aria-hidden="true"></i>
+            </div>
+            <h4>Subir Evidencias</h4>
+            <p>Carga tus soportes y documentos de cumplimiento</p>
+            <div className="card-hover-indicator">
+              <i className="bi bi-arrow-right-circle-fill" aria-hidden="true"></i>
+            </div>
+          </button>
 
-                {/* ✅ botón también aquí */}
-                <button className="btn-ver-todos" onClick={irACursosDisponibles}>
-                  Ver todos los cursos
-                </button>
-
-              </div>
-            )}
-          </div>
-
+          <button
+            className="dashboard-card clickable-card"
+            type="button"
+            onClick={() => navigate("/configuracion")}
+          >
+            <div className="card-icon">
+              <i className="bi bi-sliders" aria-hidden="true"></i>
+            </div>
+            <h4>Configuración</h4>
+            <p>Administra tu contraseña y preferencias de cuenta</p>
+            <div className="card-hover-indicator">
+              <i className="bi bi-arrow-right-circle-fill" aria-hidden="true"></i>
+            </div>
+          </button>
         </div>
       </main>
+
+      <footer className="usuario-footer">Panel ENI © {new Date().getFullYear()}</footer>
     </div>
   );
 }

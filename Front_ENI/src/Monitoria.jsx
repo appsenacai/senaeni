@@ -57,8 +57,7 @@ export default function Monitoria() {
   const marcarNotificacionComoLeida = async (notificacionId) => {
     try {
       const token = localStorage.getItem("token");
-      console.log(`[MONITORIA-FE] Marcando notificación ${notificacionId} como leída`);
-      
+
       const res = await fetch(
         apiUrl(`/api/usuarios/notificaciones/${notificacionId}/marcar-leida`),
         {
@@ -72,42 +71,27 @@ export default function Monitoria() {
         return;
       }
 
-      console.log(`[MONITORIA-FE] Notificación ${notificacionId} marcada exitosamente`);
-
-      // Actualizar notificaciones locales
       setNotificaciones((prev) =>
         prev.map((n) => (n.id === notificacionId ? { ...n, leida: 1 } : n))
       );
 
-      // Pequeño delay para asegurar que el backend procesó todo
-      await new Promise(resolve => setTimeout(resolve, 500));
-
-      // Recargar datos de monitoría para reflejar cambios
-      console.log(`[MONITORIA-FE] Recargando datos de monitoría...`);
+      await new Promise((resolve) => setTimeout(resolve, 500));
       await cargarDatos();
-      console.log(`[MONITORIA-FE] Datos de monitoría recargados`);
     } catch (error) {
       console.error("Error al marcar notificación:", error);
     }
   };
 
   const marcarEvidenciasComLeidas = async (formadorId) => {
-    // Buscar todas las notificaciones de este formador
-    console.log(`[MONITORIA-FE] Buscando notificaciones del formador ${formadorId}`);
     const notificacionesFormador = notificaciones.filter((n) => {
       try {
         const payload = JSON.parse(n.archivos || "{}");
-        const esDelFormador = payload.sourceUserId === formadorId && !n.leida;
-        console.log(`[MONITORIA-FE] Notificación ${n.id}: sourceUserId=${payload.sourceUserId}, leida=${n.leida}, esDelFormador=${esDelFormador}`);
-        return esDelFormador;
+        return payload.sourceUserId === formadorId && !n.leida;
       } catch {
         return false;
       }
     });
 
-    console.log(`[MONITORIA-FE] Se encontraron ${notificacionesFormador.length} notificaciones sin leer para el formador ${formadorId}`);
-
-    // Marcar cada una como leída en secuencia
     for (const notif of notificacionesFormador) {
       await marcarNotificacionComoLeida(notif.id);
     }
@@ -125,23 +109,25 @@ export default function Monitoria() {
     }
   };
 
-  const formadoresFiltrados = formadoresMonitoria.filter(f => {
+  const formadoresFiltrados = formadoresMonitoria.filter((f) => {
     if (filtro === "todos") return true;
-    if (filtro === "pendientes") return f.estado === 'pendiente';
-    if (filtro === "al-dia") return f.estado === 'al-dia';
-    if (filtro === "pendiente-revision") return f.estado === 'pendiente-revision';
+    if (filtro === "pendientes") return f.estado === "pendiente";
+    if (filtro === "al-dia") return f.estado === "al-dia";
+    if (filtro === "pendiente-revision") return f.estado === "pendiente-revision";
     return true;
   });
 
-  if (!usuario) return <p>Cargando...</p>;
+  if (!usuario) return <p className="loading-text">Cargando...</p>;
 
   return (
     <div className="monitoria-container">
       <header className="monitoria-header">
-        <button className="btn-panel" onClick={() => navigate("/admin")}>
-          🏠 Panel de Usuario
+        <button className="btn-panel" onClick={() => navigate("/admin")} type="button">
+          <i className="bi bi-house-door-fill" aria-hidden="true"></i> Panel de Usuario
         </button>
-        <h2>📊 Monitoría de Formadores</h2>
+        <h2>
+          <i className="bi bi-bar-chart-line-fill emoji-bounce" aria-hidden="true"></i> Monitoría de Formadores
+        </h2>
         <p className="monitoria-subtitle">
           Seguimiento de evidencias y cumplimiento de formadores
         </p>
@@ -151,51 +137,63 @@ export default function Monitoria() {
         <button
           className={`filtro-btn ${filtro === "todos" ? "activo" : ""}`}
           onClick={() => setFiltro("todos")}
+          type="button"
         >
-          📋 Todos ({formadoresMonitoria.length})
+          <i className="bi bi-list-ul" aria-hidden="true"></i> Todos ({formadoresMonitoria.length})
         </button>
         <button
           className={`filtro-btn ok ${filtro === "al-dia" ? "activo" : ""}`}
           onClick={() => setFiltro("al-dia")}
+          type="button"
         >
-          ✅ Al día ({formadoresMonitoria.filter(f => f.estado === 'al-dia').length})
+          <i className="bi bi-check-circle-fill" aria-hidden="true"></i> Al día (
+          {formadoresMonitoria.filter((f) => f.estado === "al-dia").length})
         </button>
         <button
           className={`filtro-btn revision ${filtro === "pendiente-revision" ? "activo" : ""}`}
           onClick={() => setFiltro("pendiente-revision")}
+          type="button"
         >
-          🔍 En revisión ({formadoresMonitoria.filter(f => f.estado === 'pendiente-revision').length})
+          <i className="bi bi-search" aria-hidden="true"></i> En revisión (
+          {formadoresMonitoria.filter((f) => f.estado === "pendiente-revision").length})
         </button>
         <button
           className={`filtro-btn pendiente ${filtro === "pendientes" ? "activo" : ""}`}
           onClick={() => setFiltro("pendientes")}
+          type="button"
         >
-          ⚠️ Pendientes reales ({formadoresMonitoria.filter(f => f.estado === 'pendiente').length})
+          <i className="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Pendientes reales (
+          {formadoresMonitoria.filter((f) => f.estado === "pendiente").length})
         </button>
         <button
-          className="filtro-btn ok"
+          className="filtro-btn btn-descargar-reporte"
           onClick={descargarReporte}
           disabled={exportandoReporte || cargando}
-          style={{ marginLeft: "auto" }}
+          type="button"
         >
-          {exportandoReporte ? "Generando reporte..." : "📥 Descargar reporte"}
+          <i className="bi bi-file-earmark-excel-fill" aria-hidden="true"></i>{" "}
+          {exportandoReporte ? "Generando reporte..." : "Descargar reporte"}
         </button>
       </div>
 
       <main className="monitoria-main">
         {cargando ? (
           <div className="monitoria-loading">
-            <p>Cargando información de formadores...</p>
+            <p>
+              <i className="bi bi-hourglass-split" aria-hidden="true"></i> Cargando información de formadores...
+            </p>
           </div>
         ) : formadoresFiltrados.length === 0 ? (
           <div className="monitoria-empty">
-            <p>No hay formadores que coincidan con el filtro seleccionado</p>
+            <p>
+              <i className="bi bi-inbox" aria-hidden="true"></i> No hay formadores que coincidan con el filtro seleccionado
+            </p>
           </div>
         ) : (
           <div className="monitoria-grid">
             {formadoresFiltrados.map((formador) => (
-              <MonitoriaCard 
-                key={formador.id} 
+              <MonitoriaCard
+                key={formador.id}
                 formador={formador}
                 onMarcarEvidenciasLeidas={() => marcarEvidenciasComLeidas(formador.id)}
               />
@@ -205,7 +203,9 @@ export default function Monitoria() {
       </main>
 
       <div className="monitoria-resumen">
-        <h3>📈 Resumen General</h3>
+        <h3>
+          <i className="bi bi-graph-up-arrow" aria-hidden="true"></i> Resumen General
+        </h3>
         <div className="resumen-stats">
           <div className="stat-item">
             <span className="stat-number">{formadoresMonitoria.length}</span>
@@ -213,7 +213,7 @@ export default function Monitoria() {
           </div>
           <div className="stat-item pendiente">
             <span className="stat-number">
-              {formadoresMonitoria.filter(f => f.estado === 'pendiente').length}
+              {formadoresMonitoria.filter((f) => f.estado === "pendiente").length}
             </span>
             <span className="stat-label">Pendientes</span>
           </div>

@@ -31,7 +31,6 @@ export default function GestionArchivos() {
           ? apiUrl("/api/archivos")
           : apiUrl(`/api/archivos/usuario/${usuarioData.id}`);
 
-
       const response = await fetch(endpoint, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -56,26 +55,22 @@ export default function GestionArchivos() {
     try {
       const token = localStorage.getItem("token");
 
-      const response = await fetch(
-        apiUrl(`/api/archivos/${archivoId}`),
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            estado: nuevoEstado,
-          }),
-        }
-      );
+      const response = await fetch(apiUrl(`/api/archivos/${archivoId}`), {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          estado: nuevoEstado,
+        }),
+      });
 
       const data = await response.json();
 
       if (data.success) {
-        // Actualizar la lista de archivos
-        setArchivos(
-          archivos.map((a) =>
+        setArchivos((prev) =>
+          prev.map((a) =>
             a.id === archivoId ? { ...a, estado: nuevoEstado } : a
           )
         );
@@ -97,20 +92,17 @@ export default function GestionArchivos() {
     try {
       const token = localStorage.getItem("token");
 
-      const response = await fetch(
-        apiUrl(`/api/archivos/${archivoId}`),
-        {
-          method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await fetch(apiUrl(`/api/archivos/${archivoId}`), {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       const data = await response.json();
 
       if (data.success) {
-        setArchivos(archivos.filter((a) => a.id !== archivoId));
+        setArchivos((prev) => prev.filter((a) => a.id !== archivoId));
         alert("Archivo eliminado correctamente");
       } else {
         alert("Error al eliminar: " + data.message);
@@ -126,273 +118,181 @@ export default function GestionArchivos() {
       ? archivos
       : archivos.filter((a) => a.estado === filtroEstado);
 
-  const getEstadoBadge = (estado) => {
+  const getEstadoInfo = (estado) => {
     const estilos = {
-      pendiente: "badge-warning",
-      aprobado: "badge-success",
-      rechazado: "badge-danger",
+      pendiente: {
+        texto: "Pendiente",
+        clase: "pill-estado--warning",
+        icono: "bi-hourglass-split",
+      },
+      aprobado: {
+        texto: "Aprobado",
+        clase: "pill-estado--ok",
+        icono: "bi-check-circle-fill",
+      },
+      rechazado: {
+        texto: "Rechazado",
+        clase: "pill-estado--danger",
+        icono: "bi-x-circle-fill",
+      },
     };
-    return estilos[estado] || "badge-secondary";
+    return (
+      estilos[estado] || {
+        texto: estado || "Sin estado",
+        clase: "pill-estado--neutral",
+        icono: "bi-info-circle-fill",
+      }
+    );
   };
 
-  if (!usuario) return <p>Cargando...</p>;
+  if (!usuario) return <p className="loading-text">Cargando...</p>;
+
+  const esAdmin = usuario.rol === "Administrador";
 
   return (
     <div className="gestion-archivos-container">
-      <header className="admin-header">
-        <h1>📁 Gestión de Archivos</h1>
-        <button
-          className="btn-panel"
-          onClick={() => navigate("/administrador")}
-        >
-          🏠 Panel de Usuario
-        </button>
+      <header className="gestion-archivos-header">
+        <div className="header-top">
+          <div>
+            <h2>
+              <i className="bi bi-folder-fill emoji-bounce" aria-hidden="true"></i>{" "}
+              Gestión de Archivos
+            </h2>
+            <p className="header-subtitle">
+              Revisión, aprobación y control de evidencias cargadas en la plataforma
+            </p>
+          </div>
+          <div className="header-buttons">
+            <button
+              type="button"
+              className="btn-panel"
+              onClick={() => navigate(esAdmin ? "/administrador" : "/usuario")}
+            >
+              <i className="bi bi-house-door-fill" aria-hidden="true"></i> Panel de Usuario
+            </button>
+          </div>
+        </div>
       </header>
 
-      <div className="filtros-section">
-        <h3>Filtrar por estado:</h3>
-        <div className="filtros-botones">
-          <button
-            className={`btn ${filtroEstado === "todos" ? "btn-primary" : "btn-outline"}`}
-            onClick={() => setFiltroEstado("todos")}
-          >
-            Todos
-          </button>
-          <button
-            className={`btn ${filtroEstado === "pendiente" ? "btn-warning" : "btn-outline"}`}
-            onClick={() => setFiltroEstado("pendiente")}
-          >
-            Pendientes
-          </button>
-          <button
-            className={`btn ${filtroEstado === "aprobado" ? "btn-success" : "btn-outline"}`}
-            onClick={() => setFiltroEstado("aprobado")}
-          >
-            Aprobados
-          </button>
-          <button
-            className={`btn ${filtroEstado === "rechazado" ? "btn-danger" : "btn-outline"}`}
-            onClick={() => setFiltroEstado("rechazado")}
-          >
-            Rechazados
-          </button>
+      <main className="gestion-archivos-main">
+        <div className="gestion-archivos-filtros">
+          <span className="gestion-archivos-filtros-label">
+            <i className="bi bi-funnel-fill" aria-hidden="true"></i> Filtrar por estado:
+          </span>
+          <div className="gestion-archivos-filtros-group">
+            <button
+              type="button"
+              className={`filtro-btn ${filtroEstado === "todos" ? "activo" : ""}`}
+              onClick={() => setFiltroEstado("todos")}
+            >
+              <i className="bi bi-list-ul" aria-hidden="true"></i> Todos ({archivos.length})
+            </button>
+            <button
+              type="button"
+              className={`filtro-btn pendiente ${filtroEstado === "pendiente" ? "activo" : ""}`}
+              onClick={() => setFiltroEstado("pendiente")}
+            >
+              <i className="bi bi-hourglass-split" aria-hidden="true"></i> Pendientes (
+              {archivos.filter((a) => a.estado === "pendiente").length})
+            </button>
+            <button
+              type="button"
+              className={`filtro-btn ok ${filtroEstado === "aprobado" ? "activo" : ""}`}
+              onClick={() => setFiltroEstado("aprobado")}
+            >
+              <i className="bi bi-check-circle-fill" aria-hidden="true"></i> Aprobados (
+              {archivos.filter((a) => a.estado === "aprobado").length})
+            </button>
+            <button
+              type="button"
+              className={`filtro-btn rechazado ${filtroEstado === "rechazado" ? "activo" : ""}`}
+              onClick={() => setFiltroEstado("rechazado")}
+            >
+              <i className="bi bi-x-circle-fill" aria-hidden="true"></i> Rechazados (
+              {archivos.filter((a) => a.estado === "rechazado").length})
+            </button>
+          </div>
         </div>
-      </div>
 
-      {cargando ? (
-        <p className="loading">Cargando archivos...</p>
-      ) : archivosFiltrados.length === 0 ? (
-        <p className="no-files">No hay archivos para mostrar</p>
-      ) : (
-        <table className="archivos-table">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Nombre</th>
-              <th>Usuario</th>
-              <th>Tipo</th>
-              <th>Tamaño</th>
-              <th>Estado</th>
-              <th>Fecha</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {archivosFiltrados.map((archivo) => (
-              <tr key={archivo.id}>
-                <td>{archivo.id}</td>
-                <td>{archivo.nombre}</td>
-                <td>{archivo.usuario?.nombre || "N/A"}</td>
-                <td>{archivo.tipo}</td>
-                <td>{(archivo.tamaño / 1024).toFixed(2)} KB</td>
-                <td>
-                  <span className={`badge ${getEstadoBadge(archivo.estado)}`}>
-                    {archivo.estado}
-                  </span>
-                </td>
-                <td>{new Date(archivo.fechaCarga).toLocaleDateString()}</td>
-                <td className="acciones">
-                  {usuario.rol === "Administrador" && (
-                    <>
-                      <select
-                        defaultValue={archivo.estado}
-                        onChange={(e) =>
-                          actualizarEstado(archivo.id, e.target.value)
-                        }
-                        className="estado-select"
-                      >
-                        <option value="pendiente">Pendiente</option>
-                        <option value="aprobado">Aprobado</option>
-                        <option value="rechazado">Rechazado</option>
-                      </select>
-                      <button
-                        className="btn-anim btn-danger"
-                        onClick={() => eliminarArchivo(archivo.id)}
-                      >
-                        🗑️ Eliminar
-                      </button>
-                    </>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-
-      <style jsx>{`
-          .gestion-archivos-container {
-            padding: 20px;
-            max-width: 1200px;
-            margin: 0 auto;
-          }
-
-          .admin-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-            padding: 20px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-radius: 10px;
-            color: white;
-          }
-
-          .filtros-section {
-            margin-bottom: 30px;
-            padding: 20px;
-            background: #f5f5f5;
-            border-radius: 8px;
-          }
-
-          .filtros-botones {
-            display: flex;
-            gap: 10px;
-            margin-top: 10px;
-            flex-wrap: wrap;
-          }
-
-          .btn {
-            padding: 8px 16px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-weight: 500;
-            transition: all 0.3s ease;
-          }
-
-          .btn-primary {
-            background: #667eea;
-            color: white;
-          }
-
-          .btn-success {
-            background: #48bb78;
-            color: white;
-          }
-
-          .btn-warning {
-            background: #f6ad55;
-            color: white;
-          }
-
-          .btn-danger {
-            background: #f56565;
-            color: white;
-            padding: 4px 8px;
-            font-size: 0.8rem;
-          }
-
-          .btn-outline {
-            background: white;
-            color: #333;
-            border: 2px solid #ddd;
-          }
-
-          .btn-cerrar {
-            padding: 10px 20px;
-            background: rgba(255, 255, 255, 0.2);
-            color: white;
-            border: 2px solid white;
-            border-radius: 5px;
-            cursor: pointer;
-            font-weight: 600;
-          }
-
-          .archivos-table {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-          }
-
-          .archivos-table thead {
-            background: #333;
-            color: white;
-          }
-
-          .archivos-table th {
-            padding: 15px;
-            text-align: left;
-            font-weight: 600;
-          }
-
-          .archivos-table td {
-            padding: 12px 15px;
-            border-bottom: 1px solid #eee;
-          }
-
-          .archivos-table tbody tr:hover {
-            background: #f9f9f9;
-          }
-
-          .badge {
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: white;
-          }
-
-          .badge-warning {
-            background: #f6ad55;
-          }
-
-          .badge-success {
-            background: #48bb78;
-          }
-
-          .badge-danger {
-            background: #f56565;
-          }
-
-          .badge-secondary {
-            background: #718096;
-          }
-
-          .estado-select {
-            padding: 5px;
-            border-radius: 4px;
-            border: 1px solid #ddd;
-            cursor: pointer;
-          }
-
-          .acciones {
-            display: flex;
-            gap: 5px;
-            flex-wrap: wrap;
-          }
-
-          .loading,
-          .no-files {
-            text-align: center;
-            padding: 30px;
-            font-size: 1.1rem;
-            color: #666;
-          }
-        `}</style>
+        {cargando ? (
+          <div className="loading-container">
+            <div className="loading-spinner"></div>
+            <p>Cargando archivos...</p>
+          </div>
+        ) : archivosFiltrados.length === 0 ? (
+          <div className="tabla-container">
+            <p className="tabla-estado-vacio">
+              <i className="bi bi-inbox" aria-hidden="true"></i> No hay archivos para mostrar
+              con el filtro seleccionado.
+            </p>
+          </div>
+        ) : (
+          <div className="tabla-container">
+            <table className="usuarios-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nombre</th>
+                  <th>Usuario</th>
+                  <th>Tipo</th>
+                  <th>Tamaño</th>
+                  <th className="text-center">Estado</th>
+                  <th>Fecha</th>
+                  {esAdmin && <th className="text-center">Acciones</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {archivosFiltrados.map((archivo) => {
+                  const estadoInfo = getEstadoInfo(archivo.estado);
+                  return (
+                    <tr key={archivo.id}>
+                      <td>{archivo.id}</td>
+                      <td className="usuario-nombre-cell">{archivo.nombre}</td>
+                      <td className="usuario-email-cell">
+                        {archivo.usuario?.nombre || "N/A"}
+                      </td>
+                      <td>{archivo.tipo}</td>
+                      <td>{(archivo.tamaño / 1024).toFixed(2)} KB</td>
+                      <td className="text-center">
+                        <span className={`pill-estado ${estadoInfo.clase}`}>
+                          <i className={`bi ${estadoInfo.icono}`} aria-hidden="true"></i>{" "}
+                          {estadoInfo.texto}
+                        </span>
+                      </td>
+                      <td>{new Date(archivo.fechaCarga).toLocaleDateString("es-CO")}</td>
+                      {esAdmin && (
+                        <td className="text-center">
+                          <div className="tabla-acciones">
+                            <select
+                              value={archivo.estado}
+                              onChange={(e) =>
+                                actualizarEstado(archivo.id, e.target.value)
+                              }
+                              className="estado-select"
+                              aria-label={`Cambiar estado de ${archivo.nombre}`}
+                            >
+                              <option value="pendiente">Pendiente</option>
+                              <option value="aprobado">Aprobado</option>
+                              <option value="rechazado">Rechazado</option>
+                            </select>
+                            <button
+                              type="button"
+                              className="notificacion-btn-danger"
+                              onClick={() => eliminarArchivo(archivo.id)}
+                            >
+                              <i className="bi bi-trash3-fill" aria-hidden="true"></i> Eliminar
+                            </button>
+                          </div>
+                        </td>
+                      )}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </main>
     </div>
   );
 }

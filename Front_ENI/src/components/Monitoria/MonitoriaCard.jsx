@@ -8,20 +8,29 @@ const MonitoriaCard = ({ formador, onMarcarEvidenciasLeidas }) => {
 
   const getStatusLabel = (estado) => {
     switch (estado) {
-      case 'pendiente': return 'Pendiente';
-      case 'pendiente-revision': return 'En Revisión';
-      case 'rechazado': return 'Rechazado';
-      case 'al-dia': return 'Al día';
-      default: return 'Desconocido';
+      case "pendiente":
+        return "Pendiente";
+      case "pendiente-revision":
+        return "En Revisión";
+      case "rechazado":
+        return "Rechazado";
+      case "al-dia":
+        return "Al día";
+      default:
+        return "Desconocido";
     }
   };
 
   const getCardClass = (estado) => {
     switch (estado) {
-      case 'pendiente': return 'card-pendiente';
-      case 'pendiente-revision': return 'card-revision';
-      case 'rechazado': return 'card-rechazado';
-      default: return 'card-ok';
+      case "pendiente":
+        return "card-pendiente";
+      case "pendiente-revision":
+        return "card-revision";
+      case "rechazado":
+        return "card-rechazado";
+      default:
+        return "card-ok";
     }
   };
 
@@ -42,7 +51,9 @@ const MonitoriaCard = ({ formador, onMarcarEvidenciasLeidas }) => {
           {formador.nombre?.charAt(0).toUpperCase()}
         </div>
         <div className="formador-info">
-          <h3>{formador.nombre} {formador.apellido}</h3>
+          <h3>
+            {formador.nombre} {formador.apellido}
+          </h3>
           <p className="formador-email">{formador.email}</p>
         </div>
         <div className="monitoria-status-stack">
@@ -54,67 +65,87 @@ const MonitoriaCard = ({ formador, onMarcarEvidenciasLeidas }) => {
 
       <div className="card-body">
         <div className="info-row">
-          <span className="label">📍 Área:</span>
+          <span className="label">
+            <i className="bi bi-geo-alt-fill" aria-hidden="true"></i> Área:
+          </span>
           <span className="value">
             {abbreviateAreaName(formador.areaNombre || formador.areaCodigo || `Área ${formador.areaId}`)}
           </span>
         </div>
 
         <div className="info-row">
-          <span className="label">📚 Cursos asignados:</span>
+          <span className="label">
+            <i className="bi bi-journal-bookmark-fill" aria-hidden="true"></i> Cursos asignados:
+          </span>
           <span className="value">{formador.cursosAsignados ?? 0}</span>
         </div>
 
         <div className="info-row">
-          <span className="label">📎 Total evidencias:</span>
+          <span className="label">
+            <i className="bi bi-paperclip" aria-hidden="true"></i> Total evidencias:
+          </span>
           <span className="value">{formador.totalEvidencias}</span>
         </div>
 
         <div className="info-row">
-          <span className="label">📅 Evidencias este mes:</span>
-          <span className={`value ${formador.evidenciasEsteMes === 0 ? 'alerta' : ''}`}>
+          <span className="label">
+            <i className="bi bi-calendar-check-fill" aria-hidden="true"></i> Evidencias este mes:
+          </span>
+          <span className={`value ${formador.evidenciasEsteMes === 0 ? "alerta" : ""}`}>
             {formador.evidenciasEsteMes}
           </span>
         </div>
 
-        {formador.estado === 'pendiente' && formador.diasSinEvidencia !== null && (
+        {formador.estado === "pendiente" && formador.diasSinEvidencia !== null && (
           <div className="info-row alerta">
-            <span className="label">⏳ Días en deuda:</span>
+            <span className="label">
+              <i className="bi bi-hourglass-split" aria-hidden="true"></i> Días en deuda:
+            </span>
             <span className="value">{formador.diasSinEvidencia} días</span>
           </div>
         )}
 
         {formador.evidenciasPendientes > 0 && (
           <div className="info-row pendiente">
-            <span className="label">⏳ Pendientes de revisión:</span>
+            <span className="label">
+              <i className="bi bi-clock-history" aria-hidden="true"></i> Pendientes de revisión:
+            </span>
             <span className="value">{formador.evidenciasPendientes}</span>
           </div>
         )}
 
         {formador.evidenciasRechazadas > 0 && (
           <div className="info-row rechazado">
-            <span className="label">❌ Evidencias rechazadas:</span>
+            <span className="label">
+              <i className="bi bi-x-circle-fill" aria-hidden="true"></i> Evidencias rechazadas:
+            </span>
             <span className="value">{formador.evidenciasRechazadas}</span>
           </div>
         )}
       </div>
 
       <div className="card-footer">
-        {formador.estado === 'pendiente-revision' && formador.evidenciasPendientes > 0 && (
+        {formador.estado === "pendiente-revision" && formador.evidenciasPendientes > 0 && (
           <button
             className="btn-guardar"
             onClick={handleMarcarLeidas}
             disabled={marcando}
+            type="button"
             title="Marcar evidencias como revisadas y cambiar estado a Al día"
           >
-            {marcando ? "⏳ Procesando..." : "✅ Aprobar evidencias"}
+            <i
+              className={`bi ${marcando ? "bi-hourglass-split" : "bi-check-circle-fill"}`}
+              aria-hidden="true"
+            ></i>
+            {marcando ? "Procesando..." : "Aprobar evidencias"}
           </button>
         )}
         <button
           className="btn-detalle"
           onClick={() => navigate(`/detalles-formador/${formador.id}`)}
+          type="button"
         >
-          Ver detalles
+          <i className="bi bi-eye-fill" aria-hidden="true"></i> Ver detalles
         </button>
       </div>
     </div>

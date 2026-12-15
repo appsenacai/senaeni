@@ -3,10 +3,12 @@ import "driver.js/dist/driver.css";
 
 const DEFAULT_CONFIG = {
   showProgress: true,
+  progressText: "Paso {{current}} de {{total}}",
   showButtons: ["next", "previous", "close"],
-  nextBtnText: "Siguiente ->",
-  prevBtnText: "<- Anterior",
+  nextBtnText: "Siguiente →",
+  prevBtnText: "← Anterior",
   doneBtnText: "Listo",
+  popoverClass: "eni-driver-popover",
 };
 
 const getFirstExistingSelector = (selectors = []) => {
@@ -31,8 +33,8 @@ const iniciarTour = (steps, doneText = "Entendido") => {
         {
           element: "body",
           popover: {
-            title: "Ayuda",
-            description: "No se encontraron elementos para este tour en la vista actual.",
+            title: "Ayuda del sistema",
+            description: "No se encontraron elementos guiados para esta vista en este momento.",
             side: "bottom",
             align: "center",
           },
@@ -52,6 +54,42 @@ const iniciarTour = (steps, doneText = "Entendido") => {
   driverObj.drive();
 };
 
+// Tour para la página principal (Landing)
+export const iniciarTourPrincipal = () => {
+  iniciarTour(
+    [
+      createStep({
+        selectors: [".principal-navbar"],
+        popover: {
+          title: "Plataforma ENI 360°",
+          description: "Barra institucional de la Escuela Nacional de Instructores.",
+          side: "bottom",
+          align: "center",
+        },
+      }),
+      createStep({
+        selectors: [".hero-content .main-title", ".hero-content"],
+        popover: {
+          title: "Centro de Automatización Industrial",
+          description: "Desde aquí accedes al portal de gestión de cursos y evidencias.",
+          side: "bottom",
+          align: "center",
+        },
+      }),
+      createStep({
+        selectors: [".btn-ingresar"],
+        popover: {
+          title: "Acceso al sistema",
+          description: "Haz clic aquí para iniciar sesión con tus credenciales.",
+          side: "top",
+          align: "center",
+        },
+      }),
+    ],
+    "Entendido"
+  );
+};
+
 // Tour para la página de Login
 export const iniciarTourLogin = () => {
   iniciarTour(
@@ -59,26 +97,26 @@ export const iniciarTourLogin = () => {
       createStep({
         selectors: [".login-form h2"],
         popover: {
-          title: "👋 ¡Bienvenido!",
-          description: "Esta es la página de inicio de sesión del sistema ENI.",
+          title: "Inicio de sesión",
+          description: "Accede a la plataforma ENI 360° con tu cuenta institucional.",
           side: "bottom",
           align: "center",
         },
       }),
       createStep({
-        selectors: ['input[name="email"]'],
+        selectors: ['input[name="email"]', "#login-email"],
         popover: {
-          title: "📧 Correo electrónico",
-          description: "Ingresa tu correo electrónico registrado en el sistema.",
+          title: "Correo electrónico",
+          description: "Ingresa el correo electrónico registrado en el sistema.",
           side: "bottom",
           align: "start",
         },
       }),
       createStep({
-        selectors: ['input[name="password"]'],
+        selectors: ['input[name="password"]', "#login-password"],
         popover: {
-          title: "🔒 Contraseña",
-          description: "Ingresa tu contraseña de acceso.",
+          title: "Contraseña",
+          description: "Escribe tu contraseña. Puedes usar el icono del ojo para verificarla.",
           side: "bottom",
           align: "start",
         },
@@ -86,8 +124,8 @@ export const iniciarTourLogin = () => {
       createStep({
         selectors: [".recaptcha-container"],
         popover: {
-          title: "🤖 Verificación",
-          description: "Completa la verificación reCAPTCHA para demostrar que no eres un robot.",
+          title: "Verificación de seguridad",
+          description: "Completa el reCAPTCHA para habilitar el botón de ingreso.",
           side: "top",
           align: "center",
         },
@@ -95,8 +133,8 @@ export const iniciarTourLogin = () => {
       createStep({
         selectors: ['button[type="submit"]'],
         popover: {
-          title: "🚀 Iniciar sesión",
-          description: "Una vez completados todos los campos, haz clic aquí para acceder al sistema.",
+          title: "Ingresar",
+          description: "Pulsa aquí una vez completados todos los campos.",
           side: "top",
           align: "center",
         },
@@ -113,8 +151,8 @@ export const iniciarTourRegistro = () => {
       createStep({
         selectors: [".registro-form h2"],
         popover: {
-          title: "📝 Registro de Usuario",
-          description: "Aquí puedes crear una nueva cuenta en el sistema ENI.",
+          title: "Registro de usuario",
+          description: "Crea una nueva cuenta de acceso en el sistema ENI.",
           side: "bottom",
           align: "center",
         },
@@ -122,8 +160,8 @@ export const iniciarTourRegistro = () => {
       createStep({
         selectors: ['input[name="nombre"]', 'input[name="apellido"]'],
         popover: {
-          title: "👤 Nombre",
-          description: "Ingresa tu nombre completo.",
+          title: "Datos personales",
+          description: "Ingresa tu nombre y apellido completos.",
           side: "bottom",
           align: "start",
         },
@@ -131,26 +169,26 @@ export const iniciarTourRegistro = () => {
       createStep({
         selectors: ['input[name="email"]', 'input[name="password"]'],
         popover: {
-          title: "Credenciales",
-          description: "Define correo y contrasena para el acceso.",
+          title: "Credenciales de acceso",
+          description: "Define tu correo electrónico y contraseña.",
           side: "bottom",
           align: "start",
         },
       }),
       createStep({
-        selectors: ['select[name="codigoArea"]', '.registro-form select'],
+        selectors: ['select[name="codigoArea"]', ".registro-form select"],
         popover: {
-          title: "Area y rol",
-          description: "Selecciona el area de conocimiento y, si aplica, el rol.",
+          title: "Área o red de conocimiento",
+          description: "Selecciona tu área correspondiente y, si eres administrador, el rol.",
           side: "bottom",
           align: "start",
         },
       }),
       createStep({
-        selectors: [".recaptcha-container", ".botones"],
+        selectors: [".recaptcha-container", ".registro-actions"],
         popover: {
-          title: "Verificar y enviar",
-          description: "Completa el reCAPTCHA y finaliza el registro.",
+          title: "Verificación y envío",
+          description: "Completa el reCAPTCHA y pulsa Registrarse para finalizar.",
           side: "top",
           align: "center",
         },
@@ -167,26 +205,64 @@ export const iniciarTourAdmin = () => {
       createStep({
         selectors: [".admin-welcome", ".welcome-text"],
         popover: {
-          title: "Panel de administracion",
-          description: "Desde aqui gestionas usuarios, cursos y reportes.",
+          title: "Panel de administración",
+          description: "Desde aquí supervisas usuarios, cursos, notificaciones y monitoría.",
           side: "bottom",
           align: "center",
         },
       }),
       createStep({
-        selectors: [".header-buttons"],
+        selectors: [".admin-header .header-buttons"],
         popover: {
-          title: "Acciones rapidas",
-          description: "Usa estos botones para navegar o cerrar sesion.",
+          title: "Notificaciones y sesión",
+          description: "Envía avisos por red, revisa tus notificaciones o cierra sesión.",
           side: "bottom",
-          align: "center",
+          align: "end",
         },
       }),
       createStep({
         selectors: [".dashboard-grid"],
         popover: {
+          title: "Módulos principales",
+          description: "Accede a Gestión de Usuarios, Gestión de Cursos, Configuración y Monitoría.",
+          side: "top",
+          align: "center",
+        },
+      }),
+    ],
+    "Listo"
+  );
+};
+
+// Tour para el Panel de Usuario / Formador
+export const iniciarTourUsuario = () => {
+  iniciarTour(
+    [
+      createStep({
+        selectors: [".usuario-header .welcome-text", ".usuario-header"],
+        popover: {
           title: "Panel principal",
-          description: "Aqui estan los modulos principales de administracion.",
+          description: "Bienvenido a tu espacio de trabajo en ENI 360°.",
+          side: "bottom",
+          align: "start",
+        },
+      }),
+      createStep({
+        selectors: [".usuario-header .header-buttons"],
+        popover: {
+          title: "Barra superior simplificada",
+          description:
+            "En la barra superior solo encontrarás el acceso a Mis notificaciones (con contador sin leer) y el botón para Cerrar sesión.",
+          side: "bottom",
+          align: "end",
+        },
+      }),
+      createStep({
+        selectors: [".usuario-main--dashboard .dashboard-grid", ".dashboard-grid"],
+        popover: {
+          title: "4 accesos principales en el centro",
+          description:
+            "Toda tu gestión está centrada aquí: Mis Cursos Asignados (o Mis Inscripciones), Cursos Disponibles, Subir Evidencias y Configuración.",
           side: "top",
           align: "center",
         },
@@ -197,51 +273,21 @@ export const iniciarTourAdmin = () => {
 };
 
 const toursPorRuta = {
+  "/": iniciarTourPrincipal,
   "/login": iniciarTourLogin,
   "/register": iniciarTourRegistro,
+  "/registro": iniciarTourRegistro,
   "/admin": iniciarTourAdmin,
   "/administrador": iniciarTourAdmin,
-  "/usuario": () =>
-    iniciarTour(
-      [
-        createStep({
-          selectors: [".usuario-header h2", ".usuario-header"],
-          popover: {
-            title: "Panel del formador",
-            description: "Este panel resume tus cursos, notificaciones y accesos principales.",
-            side: "bottom",
-            align: "center",
-          },
-        }),
-        createStep({
-          selectors: [".usuario-header .header-buttons"],
-          popover: {
-            title: "Accesos rapidos",
-            description: "Desde aqui puedes abrir cursos, notificaciones y subir evidencias.",
-            side: "bottom",
-            align: "center",
-          },
-        }),
-        createStep({
-          selectors: [".dashboard-section", ".dashboard-card"],
-          popover: {
-            title: "Resumen",
-            description: "Consulta tus cursos activos y los cursos disponibles.",
-            side: "top",
-            align: "center",
-          },
-        }),
-      ],
-      "Listo"
-    ),
+  "/usuario": iniciarTourUsuario,
   "/gestion-cursos": () =>
     iniciarTour(
       [
         createStep({
           selectors: [".gestion-cursos-header h2"],
           popover: {
-            title: "Gestion de cursos",
-            description: "Aqui administras el catalogo de cursos.",
+            title: "Gestión de cursos",
+            description: "Administra el catálogo completo de cursos y sus cupos.",
             side: "bottom",
             align: "center",
           },
@@ -249,17 +295,17 @@ const toursPorRuta = {
         createStep({
           selectors: [".btn-nuevo", ".header-buttons"],
           popover: {
-            title: "Crear curso",
-            description: "Usa este boton para abrir el formulario y crear un nuevo curso.",
+            title: "Crear o importar cursos",
+            description: "Usa estos botones para registrar un nuevo curso o hacer carga masiva.",
             side: "bottom",
             align: "start",
           },
         }),
         createStep({
-          selectors: [".gestion-cursos-main", ".curso-form"],
+          selectors: [".cursos-grid", ".gestion-cursos-main"],
           popover: {
-            title: "Listado y formulario",
-            description: "Gestiona ediciones, inscritos y eliminaciones desde esta seccion.",
+            title: "Tarjetas de cursos",
+            description: "Consulta inscritos, edita información o elimina cursos existentes.",
             side: "top",
             align: "center",
           },
@@ -273,17 +319,8 @@ const toursPorRuta = {
         createStep({
           selectors: [".welcome-text", ".admin-welcome"],
           popover: {
-            title: "Gestion de formadores",
-            description: "Visualiza y administra los formadores registrados.",
-            side: "bottom",
-            align: "center",
-          },
-        }),
-        createStep({
-          selectors: [".btn-anim"],
-          popover: {
-            title: "Gestion de archivos",
-            description: "Realiza la carga completa de tus usuarios desde esta ventana.",
+            title: "Gestión de formadores",
+            description: "Visualiza y administra los usuarios registrados en la plataforma.",
             side: "bottom",
             align: "center",
           },
@@ -291,8 +328,8 @@ const toursPorRuta = {
         createStep({
           selectors: [".search-input", ".filtros-container"],
           popover: {
-            title: "Busqueda",
-            description: "Filtra rapidamente por nombre o correo.",
+            title: "Búsqueda rápida",
+            description: "Filtra formadores por nombre, correo o estado de cumplimiento.",
             side: "bottom",
             align: "start",
           },
@@ -301,7 +338,7 @@ const toursPorRuta = {
           selectors: [".usuarios-table", ".tabla-container"],
           popover: {
             title: "Tabla de usuarios",
-            description: "Aqui puedes editar o eliminar registros.",
+            description: "Edita datos, cambia roles o elimina registros desde las acciones.",
             side: "top",
             align: "center",
           },
@@ -313,19 +350,67 @@ const toursPorRuta = {
     iniciarTour(
       [
         createStep({
-          selectors: [".welcome-text", ".bulk-form"],
+          selectors: [".bulk-card-header h3", ".welcome-text"],
           popover: {
-            title: "Carga masiva",
-            description: "Sube archivos Excel o CSV para registrar usuarios en lote.",
+            title: "Carga masiva de usuarios",
+            description: "Sube archivos Excel (.xlsx, .xls) o CSV para registrar usuarios en lote.",
             side: "bottom",
             align: "center",
           },
         }),
         createStep({
-          selectors: ["#file", ".bulk-form input[type='file']"],
+          selectors: ["#file", ".bulk-form"],
           popover: {
             title: "Seleccionar archivo",
-            description: "Elige el archivo y revisa su estructura antes de enviarlo.",
+            description: "Elige la hoja de cálculo y súbela para ver el resumen de resultados.",
+            side: "bottom",
+            align: "start",
+          },
+        }),
+      ],
+      "Listo"
+    ),
+  "/bulk-upload": () =>
+    iniciarTour(
+      [
+        createStep({
+          selectors: [".bulk-card-header h3", ".welcome-text"],
+          popover: {
+            title: "Carga masiva de usuarios",
+            description: "Sube archivos Excel (.xlsx, .xls) o CSV para registrar usuarios en lote.",
+            side: "bottom",
+            align: "center",
+          },
+        }),
+        createStep({
+          selectors: ["#file", ".bulk-form"],
+          popover: {
+            title: "Seleccionar archivo",
+            description: "Elige la hoja de cálculo y súbela para ver el resumen de resultados.",
+            side: "bottom",
+            align: "start",
+          },
+        }),
+      ],
+      "Listo"
+    ),
+  "/bulk-upload-courses": () =>
+    iniciarTour(
+      [
+        createStep({
+          selectors: [".bulk-card-header h3", ".welcome-text"],
+          popover: {
+            title: "Carga masiva de cursos",
+            description: "Importa cursos desde Excel y vincula formadores por red de conocimiento.",
+            side: "bottom",
+            align: "center",
+          },
+        }),
+        createStep({
+          selectors: [".bulk-checkbox-box", "#notificationMessage"],
+          popover: {
+            title: "Notificación automática",
+            description: "Opcionalmente activa el aviso y redacta un mensaje para los vinculados.",
             side: "bottom",
             align: "start",
           },
@@ -340,7 +425,7 @@ const toursPorRuta = {
           selectors: [".cursos-disponibles-header h2"],
           popover: {
             title: "Cursos disponibles",
-            description: "Explora el catalogo y revisa las opciones para inscribirte.",
+            description: "Explora la oferta formativa habilitada para tu red.",
             side: "bottom",
             align: "center",
           },
@@ -349,16 +434,16 @@ const toursPorRuta = {
           selectors: [".cursos-grid", ".curso-card"],
           popover: {
             title: "Tarjetas de curso",
-            description: "Cada tarjeta muestra descripcion, cupos y fechas de cierre.",
+            description: "Revisa nivel, duración, cupos disponibles y fecha de cierre.",
             side: "top",
             align: "center",
           },
         }),
         createStep({
-          selectors: [".btn-inscribirse"],
+          selectors: [".btn-inscribirse", ".notificacion-btn-danger"],
           popover: {
-            title: "Inscripcion",
-            description: "Usa este boton para inscribirte o cancelar una inscripcion activa.",
+            title: "Inscripción",
+            description: "Inscríbete a un curso activo o cancela tu inscripción cuando lo requieras.",
             side: "top",
             align: "center",
           },
@@ -373,7 +458,7 @@ const toursPorRuta = {
           selectors: [".verificar-cursos-header h2"],
           popover: {
             title: "Mis cursos asignados",
-            description: "Aqui ves los cursos de tu area como formador.",
+            description: "Consulta los cursos asociados a tu área como formador.",
             side: "bottom",
             align: "center",
           },
@@ -381,8 +466,8 @@ const toursPorRuta = {
         createStep({
           selectors: [".btn-recargar", ".header-buttons"],
           popover: {
-            title: "Actualizar informacion",
-            description: "Recarga para consultar los cursos mas recientes.",
+            title: "Actualizar listado",
+            description: "Pulsa Recargar para consultar las asignaciones más recientes.",
             side: "bottom",
             align: "start",
           },
@@ -391,7 +476,7 @@ const toursPorRuta = {
           selectors: [".cursos-grid", ".curso-card"],
           popover: {
             title: "Detalle de cursos",
-            description: "Revisa categoria, duracion y fechas de cada curso.",
+            description: "Verifica categoría, duración, área y fecha de creación.",
             side: "top",
             align: "center",
           },
@@ -405,8 +490,8 @@ const toursPorRuta = {
         createStep({
           selectors: [".notificacion-title"],
           popover: {
-            title: "Enviar notificacion",
-            description: "Selecciona areas y redacta el mensaje para los formadores.",
+            title: "Enviar notificación por red",
+            description: "Selecciona una o varias áreas y redacta el comunicado.",
             side: "bottom",
             align: "center",
           },
@@ -414,8 +499,8 @@ const toursPorRuta = {
         createStep({
           selectors: [".input-control", ".form-group"],
           popover: {
-            title: "Formulario",
-            description: "Completa asunto, mensaje y adjuntos PDF si lo necesitas.",
+            title: "Contenido y adjuntos",
+            description: "Completa el asunto, mensaje y adjunta hasta 5 archivos PDF.",
             side: "bottom",
             align: "start",
           },
@@ -424,7 +509,7 @@ const toursPorRuta = {
           selectors: [".notificacion-actions"],
           popover: {
             title: "Acciones",
-            description: "Desde aqui puedes volver al panel o enviar la notificacion.",
+            description: "Regresa al panel o envía la notificación a los destinatarios.",
             side: "top",
             align: "center",
           },
@@ -439,25 +524,25 @@ const toursPorRuta = {
           selectors: [".notificacion-title"],
           popover: {
             title: "Mis notificaciones",
-            description: "Consulta mensajes recibidos y su estado de lectura.",
+            description: "Consulta tus mensajes recibidos y el conteo de pendientes por leer.",
             side: "bottom",
             align: "center",
           },
         }),
         createStep({
-          selectors: [".notificaciones-list", ".notificacion-item"],
+          selectors: [".fecha-filtro-row"],
           popover: {
-            title: "Listado",
-            description: "Abre archivos adjuntos y revisa cada notificacion.",
-            side: "top",
-            align: "center",
+            title: "Filtro por fecha",
+            description: "Filtra las notificaciones de un día específico o limpia la búsqueda.",
+            side: "bottom",
+            align: "start",
           },
         }),
         createStep({
-          selectors: [".notificacion-btn", ".notificacion-actions-bottom"],
+          selectors: [".notificaciones-list", ".notificacion-item"],
           popover: {
-            title: "Marcar y volver",
-            description: "Marca como leida y regresa al panel cuando termines.",
+            title: "Bandeja de mensajes",
+            description: "Abre enlaces, descarga PDFs, marca como leída o elimina mensajes.",
             side: "top",
             align: "center",
           },
@@ -471,26 +556,26 @@ const toursPorRuta = {
         createStep({
           selectors: [".notificacion-title"],
           popover: {
-            title: "Subir evidencias",
-            description: "Adjunta archivos PDF para enviar tus evidencias.",
+            title: "Reporte de evidencias",
+            description: "Registra el envío de tus evidencias de cumplimiento.",
             side: "bottom",
             align: "center",
           },
         }),
         createStep({
-          selectors: [".form-group", ".input-control"],
+          selectors: [".evidencias-drive-box"],
           popover: {
-            title: "Datos de envio",
-            description: "Puedes agregar descripcion y nombre de carpetas en Drive.",
+            title: "Carpeta institucional en Drive",
+            description: "Abre el enlace para subir tus archivos en tu carpeta correspondiente.",
             side: "bottom",
             align: "start",
           },
         }),
         createStep({
-          selectors: [".notificacion-actions"],
+          selectors: [".evidencias-datos-grid", ".textarea-control"],
           popover: {
-            title: "Enviar",
-            description: "Pulsa en subir evidencias cuando tengas todo listo.",
+            title: "Datos precargados y descripción",
+            description: "Verifica tus datos institucionales, añade una descripción y envía el reporte.",
             side: "top",
             align: "center",
           },
@@ -504,8 +589,8 @@ const toursPorRuta = {
         createStep({
           selectors: [".config-header h2"],
           popover: {
-            title: "Configuracion",
-            description: "Personaliza apariencia, idioma y preferencias.",
+            title: "Configuración",
+            description: "Administra la seguridad de tu cuenta y las preferencias del sistema.",
             side: "bottom",
             align: "center",
           },
@@ -513,17 +598,8 @@ const toursPorRuta = {
         createStep({
           selectors: [".config-main", ".config-section"],
           popover: {
-            title: "Secciones",
-            description: "Recorre cada bloque para ajustar la experiencia de uso.",
-            side: "top",
-            align: "center",
-          },
-        }),
-        createStep({
-          selectors: [".config-actions"],
-          popover: {
-            title: "Guardar cambios",
-            description: "Guarda o restaura la configuracion cuando lo necesites.",
+            title: "Opciones disponibles",
+            description: "Cambia tu contraseña o ajusta los parámetros de la interfaz.",
             side: "top",
             align: "center",
           },
@@ -537,8 +613,8 @@ const toursPorRuta = {
         createStep({
           selectors: [".monitoria-header h2"],
           popover: {
-            title: "Monitoria de formadores",
-            description: "Supervisa el estado de evidencias por formador.",
+            title: "Monitoría de formadores",
+            description: "Supervisa el estado de cumplimiento y evidencias por formador.",
             side: "bottom",
             align: "center",
           },
@@ -546,8 +622,8 @@ const toursPorRuta = {
         createStep({
           selectors: [".monitoria-filtros"],
           popover: {
-            title: "Filtros",
-            description: "Filtra por pendientes o formadores al dia.",
+            title: "Filtros y reporte Excel",
+            description: "Filtra por estado o descarga el reporte consolidado en Excel.",
             side: "bottom",
             align: "center",
           },
@@ -556,7 +632,40 @@ const toursPorRuta = {
           selectors: [".monitoria-grid", ".monitoria-card"],
           popover: {
             title: "Tarjetas de seguimiento",
-            description: "Cada tarjeta muestra evidencias, pendientes y estado actual.",
+            description: "Revisa evidencias pendientes, aprueba soportes o entra al detalle.",
+            side: "top",
+            align: "center",
+          },
+        }),
+      ],
+      "Listo"
+    ),
+  "/gestion-archivos": () =>
+    iniciarTour(
+      [
+        createStep({
+          selectors: [".gestion-archivos-header h2"],
+          popover: {
+            title: "Gestión de archivos",
+            description: "Revisa, aprueba o rechaza las evidencias cargadas por los usuarios.",
+            side: "bottom",
+            align: "center",
+          },
+        }),
+        createStep({
+          selectors: [".gestion-archivos-filtros"],
+          popover: {
+            title: "Filtrar por estado",
+            description: "Alterna entre todos, pendientes, aprobados o rechazados.",
+            side: "bottom",
+            align: "start",
+          },
+        }),
+        createStep({
+          selectors: [".tabla-container"],
+          popover: {
+            title: "Control de archivos",
+            description: "Cambia el estado directamente desde el selector o elimina registros.",
             side: "top",
             align: "center",
           },
@@ -579,7 +688,7 @@ const toursPorRuta = {
         createStep({
           selectors: [".estadisticas-grid", ".estadistica-card"],
           popover: {
-            title: "Metricas rapidas",
+            title: "Métricas rápidas",
             description: "Visualiza totales de reportes, estados y descargas.",
             side: "top",
             align: "center",
@@ -600,6 +709,42 @@ const toursPorRuta = {
 };
 
 export const iniciarTourPorRuta = (pathname = "") => {
+  if (pathname.startsWith("/detalles-formador/")) {
+    iniciarTour(
+      [
+        createStep({
+          selectors: [".detalles-header h1"],
+          popover: {
+            title: "Ficha del formador",
+            description: "Consulta la información general, cursos y evidencias del formador.",
+            side: "bottom",
+            align: "start",
+          },
+        }),
+        createStep({
+          selectors: [".info-grid"],
+          popover: {
+            title: "Datos institucionales",
+            description: "Verifica área, teléfono, rol y fecha de registro.",
+            side: "bottom",
+            align: "center",
+          },
+        }),
+        createStep({
+          selectors: [".detalles-stats-grid"],
+          popover: {
+            title: "Resumen estadístico",
+            description: "Visualiza el balance de evidencias aprobadas, pendientes y rechazadas.",
+            side: "top",
+            align: "center",
+          },
+        }),
+      ],
+      "Listo"
+    );
+    return;
+  }
+
   const iniciar = toursPorRuta[pathname];
 
   if (typeof iniciar !== "function") {
@@ -608,7 +753,7 @@ export const iniciarTourPorRuta = (pathname = "") => {
         {
           element: "body",
           popover: {
-            title: "Ayuda",
+            title: "Ayuda del sistema",
             description: "Esta vista no tiene un tour definido por ahora.",
             side: "bottom",
             align: "center",
@@ -622,5 +767,3 @@ export const iniciarTourPorRuta = (pathname = "") => {
 
   iniciar();
 };
-
-

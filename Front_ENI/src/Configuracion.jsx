@@ -39,49 +39,62 @@ export default function Configuracion() {
       setUsuario(datosUsuario);
       setRequiereCambioPassword(cambioObligatorio);
       setMostrarFormularioPassword(cambioObligatorio);
-      // Cargar configuración guardada
+
       const configGuardada = localStorage.getItem("configuracion");
       if (configGuardada) {
-        setConfig(JSON.parse(configGuardada));
-        aplicarConfiguracion(JSON.parse(configGuardada));
+        const parsed = JSON.parse(configGuardada);
+        setConfig(parsed);
+        aplicarConfiguracion(parsed);
       }
     }
   }, [navigate]);
 
   const aplicarConfiguracion = (configuracion) => {
     const root = document.documentElement;
-    
-    // Aplicar tamaño de letra
+
     switch (configuracion.tamanoLetra) {
       case "pequeno":
-        root.style.setProperty("--font-size-base", "14px");
+        root.style.fontSize = "14px";
         break;
       case "mediano":
-        root.style.setProperty("--font-size-base", "16px");
+        root.style.fontSize = "16px";
         break;
       case "grande":
-        root.style.setProperty("--font-size-base", "18px");
+        root.style.fontSize = "18px";
         break;
       case "muy-grande":
-        root.style.setProperty("--font-size-base", "20px");
+        root.style.fontSize = "20px";
         break;
       default:
-        root.style.setProperty("--font-size-base", "16px");
+        root.style.fontSize = "16px";
     }
 
-    // Aplicar tema
     if (configuracion.tema === "oscuro") {
-      root.style.setProperty("--bg-primary", "#1a1a2e");
-      root.style.setProperty("--bg-secondary", "#16213e");
-      root.style.setProperty("--text-primary", "#eaeaea");
-      root.style.setProperty("--text-secondary", "#b8b8b8");
-      root.style.setProperty("--card-bg", "#0f3460");
+      root.style.setProperty("--bg-app", "#0f172a");
+      root.style.setProperty("--bg-surface", "#1e293b");
+      root.style.setProperty("--bg-header", "rgba(30, 41, 59, 0.96)");
+      root.style.setProperty("--bg-subtle", "#263348");
+      root.style.setProperty("--border-color", "#334155");
+      root.style.setProperty("--border-strong", "#475569");
+      root.style.setProperty("--sena-texto-oscuro", "#f8fafc");
+      root.style.setProperty("--sena-texto-secundario", "#cbd5e1");
+      root.style.setProperty("--sena-texto-suave", "#94a3b8");
+      root.style.setProperty("--sena-verde-suave", "rgba(57, 169, 0, 0.16)");
+      root.style.setProperty("--sena-verde-borde", "rgba(57, 169, 0, 0.45)");
+      root.style.setProperty("--sena-naranja-suave", "rgba(252, 115, 35, 0.16)");
     } else {
-      root.style.setProperty("--bg-primary", "#f5f7fa");
-      root.style.setProperty("--bg-secondary", "#ffffff");
-      root.style.setProperty("--text-primary", "#333333");
-      root.style.setProperty("--text-secondary", "#666666");
-      root.style.setProperty("--card-bg", "#ffffff");
+      root.style.setProperty("--bg-app", "#eef2f6");
+      root.style.setProperty("--bg-surface", "#ffffff");
+      root.style.setProperty("--bg-header", "rgba(255, 255, 255, 0.96)");
+      root.style.setProperty("--bg-subtle", "#e2e8f0");
+      root.style.setProperty("--border-color", "#cbd5e1");
+      root.style.setProperty("--border-strong", "#94a3b8");
+      root.style.setProperty("--sena-texto-oscuro", "#0f172a");
+      root.style.setProperty("--sena-texto-secundario", "#334155");
+      root.style.setProperty("--sena-texto-suave", "#64748b");
+      root.style.setProperty("--sena-verde-suave", "#ecfdf5");
+      root.style.setProperty("--sena-verde-borde", "#86efac");
+      root.style.setProperty("--sena-naranja-suave", "#fff7ed");
     }
   };
 
@@ -128,9 +141,12 @@ export default function Configuracion() {
         className="password-toggle-btn"
         onClick={() => toggleMostrarPassword(name)}
         aria-label={mostrarPasswords[name] ? `Ocultar ${placeholder}` : `Mostrar ${placeholder}`}
-        title={mostrarPasswords[name] ? "Ocultar" : "Mostrar"}
+        title={mostrarPasswords[name] ? "Ocultar contraseña" : "Mostrar contraseña"}
       >
-        {mostrarPasswords[name] ? "Ocultar" : "Mostrar"}
+        <i
+          className={`bi ${mostrarPasswords[name] ? "bi-eye-slash-fill" : "bi-eye-fill"}`}
+          aria-hidden="true"
+        ></i>
       </button>
     </div>
   );
@@ -184,7 +200,7 @@ export default function Configuracion() {
       setUsuario(data.usuario);
       setRequiereCambioPassword(Boolean(data.requiereCambioPassword));
       setPasswordForm({ passwordActual: "", nuevaPassword: "", confirmarPassword: "" });
-      setMensajePassword("Contrasena actualizada correctamente.");
+      setMensajePassword("Contraseña actualizada correctamente.");
 
       if (!data.requiereCambioPassword) {
         setTimeout(() => {
@@ -196,7 +212,7 @@ export default function Configuracion() {
         }, 800);
       }
     } catch (error) {
-      console.error("Error al cambiar la contrasena:", error);
+      console.error("Error al cambiar la contraseña:", error);
       setMensajePassword("No se pudo conectar con el servidor.");
     } finally {
       setGuardandoPassword(false);
@@ -215,23 +231,27 @@ export default function Configuracion() {
     localStorage.setItem("configuracion", JSON.stringify(configPorDefecto));
   };
 
-  if (!usuario) return <p>Cargando...</p>;
+  if (!usuario) return <p className="loading-text">Cargando...</p>;
 
   return (
     <div className="config-container">
       <header className="config-header">
         {!requiereCambioPassword && (
-          <button className="btn-volver" onClick={() => navigate(-1)}>
-            ← Volver
+          <button className="btn-volver" onClick={() => navigate(-1)} type="button">
+            <i className="bi bi-arrow-left" aria-hidden="true"></i> Volver
           </button>
         )}
-        <h2>⚙️ Configuración del Sistema</h2>
+        <h2>
+          <i className="bi bi-gear-fill emoji-bounce" aria-hidden="true"></i> Configuración del Sistema
+        </h2>
       </header>
 
       <main className="config-main">
         {!requiereCambioPassword && (
           <div className="config-section">
-            <h3>🔒 Seguridad de acceso</h3>
+            <h3>
+              <i className="bi bi-shield-lock-fill" aria-hidden="true"></i> Seguridad de acceso
+            </h3>
             <p className="config-texto-secundario">
               Puedes actualizar tu contraseña cuando lo necesites.
             </p>
@@ -255,8 +275,10 @@ export default function Configuracion() {
         )}
 
         <div className="config-section">
-          <h3>🎨 Apariencia</h3>
-          
+          <h3>
+            <i className="bi bi-palette-fill" aria-hidden="true"></i> Apariencia
+          </h3>
+
           <div className="config-item">
             <label htmlFor="tamanoLetra">Tamaño de letra</label>
             <select
@@ -289,8 +311,10 @@ export default function Configuracion() {
         </div>
 
         <div className="config-section">
-          <h3>🔔 Notificaciones</h3>
-          
+          <h3>
+            <i className="bi bi-bell-fill" aria-hidden="true"></i> Notificaciones
+          </h3>
+
           <div className="config-item checkbox-item">
             <label htmlFor="notificaciones">
               <input
@@ -306,8 +330,10 @@ export default function Configuracion() {
         </div>
 
         <div className="config-section">
-          <h3>🌐 Idioma</h3>
-          
+          <h3>
+            <i className="bi bi-globe2" aria-hidden="true"></i> Idioma
+          </h3>
+
           <div className="config-item">
             <label htmlFor="idioma">Idioma de la interfaz</label>
             <select
@@ -324,28 +350,30 @@ export default function Configuracion() {
         </div>
 
         <div className="config-section">
-          <h3>ℹ️ Información del Sistema</h3>
+          <h3>
+            <i className="bi bi-info-circle-fill" aria-hidden="true"></i> Información del Sistema
+          </h3>
           <div className="config-info">
             <p><strong>Versión:</strong> ENI-360 v2.0</p>
-            <p><strong>Última actualización:</strong> Febrero 2025</p>
+            <p><strong>Última actualización:</strong> {new Date().getFullYear()}</p>
             <p><strong>Usuario actual:</strong> {usuario.nombre} ({usuario.rol})</p>
           </div>
         </div>
 
         {!requiereCambioPassword && (
           <div className="config-actions">
-            <button className="btn-restaurar" onClick={restaurarValores}>
-              🔄 Restaurar valores por defecto
+            <button className="btn-restaurar" onClick={restaurarValores} type="button">
+              <i className="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Restaurar valores por defecto
             </button>
-            <button className="btn-guardar" onClick={guardarConfiguracion}>
-              💾 Guardar configuración
+            <button className="btn-guardar" onClick={guardarConfiguracion} type="button">
+              <i className="bi bi-check2-circle" aria-hidden="true"></i> Guardar configuración
             </button>
           </div>
         )}
 
         {guardado && (
           <div className="config-mensaje-exito">
-            ✅ Configuración guardada correctamente
+            <i className="bi bi-check-circle-fill" aria-hidden="true"></i> Configuración guardada correctamente
           </div>
         )}
       </main>
@@ -388,7 +416,11 @@ export default function Configuracion() {
                   </button>
                 </div>
 
-                {mensajePassword && <div className="config-mensaje-password password-modal-message">{mensajePassword}</div>}
+                {mensajePassword && (
+                  <div className="config-mensaje-password password-modal-message">
+                    {mensajePassword}
+                  </div>
+                )}
               </form>
             )}
           </div>
