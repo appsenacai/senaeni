@@ -214,34 +214,36 @@ input:-webkit-autofill:focus {
 /* ========== Botón tour global ========== */
 .btn-tour {
   position: fixed;
-  top: clamp(78px, 9vw, 112px);
-  right: clamp(14px, 2.2vw, 24px);
+  top: auto;
+  bottom: 22px;
+  right: 22px;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   background: var(--bg-surface);
   color: var(--sena-texto-oscuro);
   border: 1.5px solid var(--border-strong);
-  padding: 0.55rem 0.95rem;
+  padding: 0.6rem 1rem;
   border-radius: 999px;
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.88rem;
   box-shadow: var(--shadow-md);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease,
+    background-color 0.2s ease;
   z-index: 1200;
 }
 
 .btn-tour-icon {
-  width: 1.45rem;
-  height: 1.45rem;
+  width: 1.5rem;
+  height: 1.5rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: var(--sena-naranja-suave);
-  border: 1px solid #fdba74;
-  color: var(--sena-naranja);
+  background: var(--sena-verde-suave);
+  border: 1.5px solid var(--sena-verde-borde);
+  color: var(--sena-verde-oscuro);
   font-size: 0.9rem;
   line-height: 1;
 }
@@ -252,7 +254,7 @@ input:-webkit-autofill:focus {
 
 .btn-tour:hover {
   transform: translateY(-2px);
-  border-color: var(--sena-naranja);
+  border-color: var(--sena-verde);
   box-shadow: var(--shadow-lg);
 }
 
@@ -262,7 +264,6 @@ input:-webkit-autofill:focus {
 
 @media (max-width: 768px) {
   .btn-tour {
-    top: auto;
     bottom: 14px;
     right: 14px;
     padding: 0.55rem 0.85rem;
