@@ -1,0 +1,274 @@
+/* ========== Verificar Mis Cursos (Formador) ========== */
+.verificar-cursos-container {
+  min-height: 100vh;
+  background-color: var(--bg-app);
+  color: var(--sena-texto-oscuro);
+  display: flex;
+  flex-direction: column;
+}
+
+.verificar-cursos-header {
+  background: var(--bg-surface);
+  padding: 1.5rem 2rem;
+  border-bottom: 2px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.verificar-cursos-header .header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.verificar-cursos-header .header-title-section h2 {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--sena-texto-oscuro);
+  margin: 0 0 0.35rem 0;
+}
+
+.verificar-cursos-header .header-subtitle {
+  color: var(--sena-texto-secundario);
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+.verificar-cursos-header .header-buttons {
+  display: flex;
+  gap: 0.85rem;
+  align-items: center;
+}
+
+.verificar-cursos-main {
+  flex: 1;
+  padding: 2rem 2.5rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.verificar-cursos-main .cursos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1.5rem;
+}
+
+.verificar-cursos-main .curso-card {
+  background: var(--bg-surface);
+  border-radius: 14px;
+  padding: 1.65rem;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.25s ease;
+  border: 1.5px solid var(--border-color);
+  border-top: 4px solid var(--sena-verde);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.verificar-cursos-main .curso-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--sena-verde);
+}
+
+.verificar-cursos-main .curso-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-color);
+  gap: 1rem;
+}
+
+.verificar-cursos-main .curso-header h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--sena-texto-oscuro);
+  margin: 0;
+  line-height: 1.3;
+}
+
+.verificar-cursos-main .curso-nivel {
+  background: var(--sena-naranja-suave);
+  color: var(--sena-naranja-hover);
+  border: 1.5px solid #fdba74;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.verificar-cursos-main .curso-body {
+  flex: 1;
+  margin-bottom: 1.25rem;
+}
+
+.verificar-cursos-main .curso-descripcion {
+  color: var(--sena-texto-secundario);
+  margin-bottom: 1.25rem;
+  line-height: 1.6;
+  font-size: 0.93rem;
+}
+
+.verificar-cursos-main .curso-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+  padding: 0.9rem;
+  background: var(--bg-app);
+  border-radius: 10px;
+  border: 1.5px solid var(--border-color);
+}
+
+.verificar-cursos-main .info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.verificar-cursos-main .info-item label {
+  font-size: 0.72rem;
+  color: var(--sena-texto-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.verificar-cursos-main .info-item span {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--sena-texto-oscuro);
+}
+
+.verificar-cursos-main .curso-footer {
+  padding-top: 0.9rem;
+  border-top: 1.5px solid var(--border-color);
+}
+
+.verificar-cursos-main .fecha-creacion {
+  color: var(--sena-texto-suave);
+  font-size: 0.83rem;
+}
+
+.loading-section,
+.error-section,
+.empty-section {
+  text-align: center;
+  padding: 3.5rem 2rem;
+  background: var(--bg-surface);
+  border-radius: 16px;
+  border: 2px dashed var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.error-message {
+  color: #b91c1c;
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+}
+
+.btn-panel,
+.btn-recargar {
+  background: var(--sena-verde);
+  color: var(--sena-blanco);
+  border: none;
+  padding: 0.7rem 1.35rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.92rem;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-panel:hover,
+.btn-recargar:hover:not(:disabled) {
+  background: var(--sena-verde-hover);
+  transform: translateY(-1px);
+}
+
+.btn-recargar:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-recargar-error {
+  background: #dc2626;
+  color: var(--sena-blanco);
+  border: none;
+  padding: 0.7rem 1.35rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.92rem;
+  transition: all 0.2s ease;
+  margin-top: 1rem;
+}
+
+.btn-recargar-error:hover {
+  background: #b91c1c;
+}
+
+
+/* ========== Verificar Mis Cursos (Complementos Institucionales) ========== */
+.verificar-cursos-header .header-top {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.area-asignada-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: 0.35rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: var(--sena-verde-suave);
+  color: var(--sena-verde-oscuro);
+  border: 1.5px solid var(--sena-verde-borde);
+}
+
+.verificar-cursos-main .info-item label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.verificar-cursos-main .info-item label .bi {
+  color: var(--sena-verde);
+}
+
+.verificar-cursos-main .fecha-creacion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.verificar-cursos-main .loading-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.verificar-cursos-main .empty-section p,
+.verificar-cursos-main .error-message {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+

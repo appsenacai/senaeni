@@ -1,0 +1,177 @@
+/* ========== Registro ========== */
+.registro-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 1.5rem;
+  background-color: var(--bg-app);
+}
+
+.registro-form {
+  background: var(--bg-surface);
+  padding: 2.5rem;
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  border: 1.5px solid var(--border-color);
+  border-top: 5px solid var(--sena-verde);
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+}
+
+.registro-form h2 {
+  margin-bottom: 1.5rem;
+  color: var(--sena-texto-oscuro);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.registro-form input,
+.registro-form select {
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 1rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  background-color: var(--bg-surface);
+  color: var(--sena-texto-oscuro);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.registro-form input:focus,
+.registro-form select:focus {
+  border-color: var(--sena-verde);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(57, 169, 0, 0.14);
+}
+
+.registro-form button {
+  background-color: var(--sena-verde);
+  color: var(--sena-blanco);
+  border: none;
+  margin-top: 8px;
+  padding: 12px;
+  width: 100%;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.98rem;
+  transition: all 0.2s ease;
+}
+
+.registro-form button:hover {
+  background-color: var(--sena-verde-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(57, 169, 0, 0.24);
+}
+
+.registro-form .login-link {
+  margin-top: 1.2rem;
+  color: var(--sena-texto-secundario);
+  font-size: 0.9rem;
+}
+
+.registro-form .login-link span {
+  color: var(--sena-verde-oscuro);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.registro-form .login-link span:hover {
+  text-decoration: underline;
+  color: var(--sena-verde);
+}
+
+
+/* ========== Registro Institucional (Coherente con Login y Hero SVG) ========== */
+.registro-container {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 540px;
+  min-height: auto;
+  padding: 0;
+  background-color: transparent;
+}
+
+.registro-form {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-color);
+  border-top: 4px solid var(--sena-verde);
+  border-radius: 14px;
+  padding: 2rem;
+  box-shadow: var(--shadow-md);
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+  text-align: left;
+}
+
+.registro-form h2 {
+  margin: 0 0 0.3rem 0;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--sena-texto-oscuro);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.registro-form h2 .bi {
+  color: var(--sena-verde);
+}
+
+.registro-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+}
+
+.registro-form input,
+.registro-form select {
+  width: 100%;
+  margin-bottom: 0;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
+  background-color: var(--bg-surface);
+  color: var(--sena-texto-oscuro);
+  font-size: 0.95rem;
+}
+
+.registro-form .password-input-wrapper input {
+  padding-right: 3rem;
+}
+
+.registro-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.registro-actions .btn-guardar,
+.registro-actions .btn-volver {
+  width: 100%;
+  justify-content: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.registro-actions .btn-guardar:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  .registro-grid-2,
+  .registro-actions {
+    grid-template-columns: 1fr;
+  }
+}
+

@@ -1,0 +1,115 @@
+/* ========== Carga Masiva de Cursos (Complementos BulkUploadCourses) ========== */
+.bulk-card--wide {
+  max-width: 980px;
+}
+
+.bulk-checkbox-box {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  background: var(--bg-app);
+  border: 1.5px solid var(--border-color);
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--sena-texto-oscuro);
+  font-size: 0.93rem;
+}
+
+.bulk-checkbox-box input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--sena-verde);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.bulk-list-title--warn {
+  color: var(--sena-naranja-hover);
+}
+
+.bulk-results-item--warn {
+  background: var(--sena-naranja-suave);
+  border-color: #fdba74;
+  color: var(--sena-naranja-hover);
+}
+
+.bulk-cursos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+.bulk-curso-item {
+  background: var(--bg-app);
+  border: 1.5px solid var(--border-color);
+  border-left: 4px solid var(--sena-verde);
+  border-radius: 12px;
+  padding: 1.1rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.bulk-curso-title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--sena-texto-oscuro);
+}
+
+.bulk-curso-meta {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--sena-texto-secundario);
+}
+
+.bulk-curso-meta strong {
+  color: var(--sena-texto-oscuro);
+}
+
+.bulk-evidencia-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.bulk-evidencia-pill {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  color: var(--sena-texto-secundario);
+}
+
+.bulk-evidencia-pill--ok {
+  background: var(--sena-verde-suave);
+  border-color: var(--sena-verde-borde);
+  color: var(--sena-verde-oscuro);
+}
+
+.bulk-evidencia-pill--warn {
+  background: var(--sena-naranja-suave);
+  border-color: #fdba74;
+  color: var(--sena-naranja-hover);
+}
+
+.bulk-evidencia-pill--info {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+.bulk-evidencia-pill--danger {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+

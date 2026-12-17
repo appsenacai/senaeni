@@ -1,0 +1,236 @@
+/* ========== Login ========== */
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 1.5rem;
+  position: relative;
+}
+
+.login-form {
+  background: var(--bg-surface);
+  padding: 2.5rem;
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  border: 1.5px solid var(--border-color);
+  border-top: 5px solid var(--sena-verde);
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+}
+
+.login-form h2 {
+  margin-bottom: 1.5rem;
+  color: var(--sena-texto-oscuro);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.login-form input {
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 1rem;
+  border: 1.5px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--sena-texto-oscuro);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.login-form input::placeholder {
+  color: var(--sena-texto-suave);
+}
+
+.login-form input:focus {
+  border-color: var(--sena-verde);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(57, 169, 0, 0.14);
+}
+
+.login-form button {
+  background-color: var(--sena-verde);
+  color: var(--sena-blanco);
+  border: none;
+  margin-top: 8px;
+  padding: 12px;
+  width: 100%;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.98rem;
+  transition: all 0.2s ease;
+}
+
+.login-form button:hover:not(:disabled) {
+  background-color: var(--sena-verde-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(57, 169, 0, 0.24);
+}
+
+.login-form button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.mensaje {
+  margin-top: 1rem;
+  color: var(--sena-texto-secundario);
+  font-size: 0.9rem;
+}
+
+.recaptcha-container {
+  display: flex;
+  justify-content: center;
+  margin: 0.75rem 0;
+  padding: 0.25rem 0;
+}
+
+
+/* ========== Login Institucional (Coherente con Configuracion y Hero SVG) ========== */
+.login-page {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+  background-color: var(--bg-surface);
+  overflow: hidden;
+}
+
+.login-svg-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 1;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.login-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at center,
+    var(--bg-surface) 15%,
+    transparent 70%
+  );
+  z-index: 2;
+}
+
+.login-container {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 440px;
+}
+
+.login-form {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-color);
+  border-top: 4px solid var(--sena-verde);
+  border-radius: 14px;
+  padding: 2rem;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.login-header {
+  text-align: center;
+  border-bottom: 1.5px solid var(--border-color);
+  padding-bottom: 1rem;
+}
+
+.login-form h2 {
+  margin: 0 0 0.3rem 0;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--sena-texto-oscuro);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.login-form h2 .bi {
+  color: var(--sena-verde);
+}
+
+.login-subtitle {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--sena-texto-secundario);
+}
+
+.login-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  text-align: left;
+}
+
+.login-field-group label {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--sena-texto-oscuro);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.login-field-group label .bi {
+  color: var(--sena-verde);
+}
+
+.login-form input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg-surface);
+  color: var(--sena-texto-oscuro);
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.login-form input:focus {
+  outline: none;
+  border-color: var(--sena-verde);
+  box-shadow: 0 0 0 3px rgba(57, 169, 0, 0.14);
+}
+
+.login-form .password-input-wrapper input {
+  padding-right: 3rem;
+}
+
+.recaptcha-container {
+  display: flex;
+  justify-content: center;
+  margin: 0.25rem 0;
+  overflow-x: auto;
+}
+
+.login-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.login-actions .btn-guardar,
+.login-actions .btn-volver {
+  width: 100%;
+  justify-content: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+

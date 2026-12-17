@@ -1,0 +1,103 @@
+/* ========== Mis Notificaciones ========== */
+.mis-notificaciones-card .fecha-filtro-group {
+  margin-top: 0.85rem;
+}
+
+.fecha-filtro-row {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.fecha-filtro-row .input-control {
+  max-width: 230px;
+}
+
+.notificacion-mensaje-link {
+  color: var(--sena-verde);
+  text-decoration: underline;
+  font-weight: 700;
+  word-break: break-all;
+  display: inline-block;
+  margin-top: 0.45rem;
+  transition: color 0.18s ease;
+}
+
+.notificacion-mensaje-link:hover {
+  color: var(--sena-verde-hover);
+}
+
+.notificacion-archivos-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.65rem 0 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.notificacion-archivo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: var(--sena-verde-suave);
+  border: 1.5px solid var(--sena-verde-borde);
+  color: var(--sena-verde-oscuro);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.18s ease;
+}
+
+.notificacion-archivo-link:hover {
+  background: rgba(57, 169, 0, 0.22);
+}
+
+.notificacion-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+#root .notificacion-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem !important;
+  min-height: 36px !important;
+  font-size: 0.85rem !important;
+  font-weight: 600;
+  border-radius: 8px !important;
+  background: var(--bg-app) !important;
+  color: var(--sena-texto-oscuro) !important;
+  border: 1.5px solid var(--border-strong) !important;
+}
+
+#root .notificacion-btn:hover:not(:disabled) {
+  background: var(--sena-verde-suave) !important;
+  border-color: var(--sena-verde-borde) !important;
+  color: var(--sena-verde-oscuro) !important;
+}
+
+#root .notificacion-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+#root .notificacion-btn-danger {
+  background: #fef2f2 !important;
+  color: #b91c1c !important;
+  border: 1.5px solid #fca5a5 !important;
+}
+
+#root .notificacion-btn-danger:hover:not(:disabled) {
+  background: #fee2e2 !important;
+  border-color: #f87171 !important;
+  color: #991b1b !important;
+}
+

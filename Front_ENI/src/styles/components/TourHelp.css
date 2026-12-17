@@ -1,0 +1,180 @@
+/* ========== Botón tour global ========== */
+.btn-tour {
+  position: fixed;
+  top: auto;
+  bottom: 22px;
+  right: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--bg-surface);
+  color: var(--sena-texto-oscuro);
+  border: 1.5px solid var(--border-strong);
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.88rem;
+  box-shadow: var(--shadow-md);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease,
+    background-color 0.2s ease;
+  z-index: 1200;
+}
+
+.btn-tour-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--sena-verde-suave);
+  border: 1.5px solid var(--sena-verde-borde);
+  color: var(--sena-verde-oscuro);
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.btn-tour-text {
+  line-height: 1;
+}
+
+.btn-tour:hover {
+  transform: translateY(-2px);
+  border-color: var(--sena-verde);
+  box-shadow: var(--shadow-lg);
+}
+
+.btn-tour:active {
+  transform: translateY(0);
+}
+
+@media (max-width: 768px) {
+  .btn-tour {
+    bottom: 14px;
+    right: 14px;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.84rem;
+  }
+
+  .btn-tour-icon {
+    width: 1.35rem;
+    height: 1.35rem;
+    font-size: 0.84rem;
+  }
+}
+
+
+/* ========== Tour Guiado Institucional (Driver.js) ========== */
+.driver-popover.eni-driver-popover {
+  background-color: var(--bg-surface);
+  color: var(--sena-texto-oscuro);
+  border: 1.5px solid var(--border-color);
+  border-top: 4px solid var(--sena-verde);
+  border-radius: 14px;
+  padding: 1.25rem 1.35rem;
+  box-shadow: var(--shadow-lg);
+  font-family: "din-2014", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  max-width: 340px;
+}
+
+.driver-popover.eni-driver-popover .driver-popover-title {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--sena-texto-oscuro);
+  margin-bottom: 0.45rem;
+  padding-right: 1.5rem;
+}
+
+.driver-popover.eni-driver-popover .driver-popover-description {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--sena-texto-secundario);
+}
+
+.driver-popover.eni-driver-popover .driver-popover-progress-text {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--sena-verde-oscuro);
+  background: var(--sena-verde-suave);
+  border: 1px solid var(--sena-verde-borde);
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+
+.driver-popover.eni-driver-popover .driver-popover-footer {
+  margin-top: 1.1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.driver-popover.eni-driver-popover .driver-popover-navigation-btns {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.driver-popover.eni-driver-popover button {
+  border-radius: 8px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.83rem;
+  font-weight: 600;
+  text-shadow: none;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.driver-popover.eni-driver-popover .driver-popover-next-btn,
+.driver-popover.eni-driver-popover .driver-popover-done-btn {
+  background-color: var(--sena-verde);
+  color: var(--sena-blanco);
+  border: 1.5px solid var(--sena-verde);
+}
+
+.driver-popover.eni-driver-popover .driver-popover-next-btn:hover,
+.driver-popover.eni-driver-popover .driver-popover-done-btn:hover {
+  background-color: var(--sena-verde-hover);
+  border-color: var(--sena-verde-hover);
+}
+
+.driver-popover.eni-driver-popover .driver-popover-prev-btn {
+  background-color: var(--bg-app);
+  color: var(--sena-texto-secundario);
+  border: 1.5px solid var(--border-strong);
+}
+
+.driver-popover.eni-driver-popover .driver-popover-prev-btn:hover {
+  background-color: var(--bg-subtle);
+  color: var(--sena-texto-oscuro);
+}
+
+.driver-popover.eni-driver-popover .driver-popover-close-btn {
+  color: var(--sena-texto-suave);
+  font-size: 1.15rem;
+  padding: 0.2rem 0.45rem;
+  border: none;
+  background: transparent;
+}
+
+.driver-popover.eni-driver-popover .driver-popover-close-btn:hover {
+  color: var(--sena-texto-oscuro);
+  background: var(--bg-app);
+}
+
+.driver-popover.eni-driver-popover .driver-popover-arrow-side-left.driver-popover-arrow {
+  border-left-color: var(--bg-surface);
+}
+
+.driver-popover.eni-driver-popover .driver-popover-arrow-side-right.driver-popover-arrow {
+  border-right-color: var(--bg-surface);
+}
+
+.driver-popover.eni-driver-popover .driver-popover-arrow-side-top.driver-popover-arrow {
+  border-top-color: var(--bg-surface);
+}
+
+.driver-popover.eni-driver-popover .driver-popover-arrow-side-bottom.driver-popover-arrow {
+  border-bottom-color: var(--bg-surface);
+}

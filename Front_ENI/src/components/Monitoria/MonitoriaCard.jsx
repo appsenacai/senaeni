@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { abbreviateAreaName } from "../../utils/areaLabel";
+import "../../styles/components/MonitoriaCard.css";
 
 const MonitoriaCard = ({ formador, onMarcarEvidenciasLeidas }) => {
   const navigate = useNavigate();

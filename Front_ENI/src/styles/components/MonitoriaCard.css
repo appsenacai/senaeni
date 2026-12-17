@@ -1,0 +1,22 @@
+/* ========== MonitoriaCard (Footer con 1 o 2 botones e iconos) ========== */
+.monitoria-card .card-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.monitoria-card .card-footer .btn-guardar,
+.monitoria-card .card-footer .btn-detalle {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.monitoria-card .info-row .label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+

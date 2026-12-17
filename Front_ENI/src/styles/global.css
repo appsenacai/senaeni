@@ -1,0 +1,551 @@
+/* ========== Reset global ========== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/*
+  Mapa rapido del archivo (busqueda por bloques):
+  1) Base y tokens globales (Paleta Institucional SENA Minimalista con bordes definidos)
+  2) Animaciones
+  3) Vistas principales (Principal/Login/Registro/Usuario/Admin)
+  4) Modulos (Cursos, Notificaciones, Reportes, Monitoria, Configuracion)
+  5) Responsive
+  6) Unificacion global de botones
+*/
+
+:root {
+  /* Paleta Institucional SENA - Enfoque Minimalista con Estructura Definida */
+  --sena-verde: #39A900;
+  --sena-verde-hover: #2e8700;
+  --sena-verde-oscuro: #007832;
+  --sena-verde-suave: #ecfdf5;
+  --sena-verde-borde: #86efac;
+  --sena-azul-oscuro: #00324d;
+  --sena-naranja: #FC7323;
+  --sena-naranja-hover: #e05a0b;
+  --sena-naranja-suave: #fff7ed;
+
+  /* Superficies y Neutros (Mayor contraste fondo vs tarjeta) */
+  --bg-app: #eef2f6;
+  --bg-surface: #ffffff;
+  --bg-header: rgba(255, 255, 255, 0.96);
+  --bg-subtle: #e2e8f0;
+  --border-color: #cbd5e1;
+  --border-strong: #94a3b8;
+
+  /* Tipografía */
+  --sena-blanco: #ffffff;
+  --sena-texto-oscuro: #0f172a;
+  --sena-texto-secundario: #334155;
+  --sena-texto-suave: #64748b;
+
+  /* Sombras con mayor definición */
+  --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.08);
+  --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.09);
+  --shadow-lg: 0 14px 32px rgba(15, 23, 42, 0.12);
+
+  /* Tokens globales unificados */
+  --accent: var(--sena-verde);
+  --bg: var(--bg-app);
+  --btn-blue-start: var(--sena-verde);
+  --btn-blue-end: var(--sena-verde-hover);
+  --btn-blue-hover-start: var(--sena-verde-hover);
+  --btn-blue-hover-end: var(--sena-verde-oscuro);
+  --btn-hover-shadow: 0 6px 16px rgba(57, 169, 0, 0.24);
+}
+
+:root[data-theme="oscuro"] {
+  --bg-app: #0f172a;
+  --bg-surface: #1e293b;
+  --bg-header: rgba(30, 41, 59, 0.96);
+  --bg-subtle: #263348;
+  --border-color: #334155;
+  --border-strong: #475569;
+  --sena-texto-oscuro: #f8fafc;
+  --sena-texto-secundario: #cbd5e1;
+  --sena-texto-suave: #94a3b8;
+  --sena-verde-suave: rgba(57, 169, 0, 0.16);
+  --sena-verde-borde: rgba(57, 169, 0, 0.45);
+  --sena-naranja-suave: rgba(252, 115, 35, 0.16);
+}
+
+body {
+  font-family: "din-2014", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg-app);
+  color: var(--sena-texto-oscuro);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Evita fondo amarillo por autocompletado del navegador */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 30px var(--bg-surface) inset !important;
+  -webkit-text-fill-color: var(--sena-texto-oscuro) !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.toast-aprobacion-evidencia {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  max-width: min(90vw, 460px);
+  padding: 0.9rem 1.1rem;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-color);
+  border-left: 5px solid var(--sena-verde);
+  color: var(--sena-texto-oscuro);
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  animation: toastSlideIn 0.28s ease-out;
+}
+
+.input-password {
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-surface);
+  padding: 0 12px;
+  margin-bottom: 1rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.input-password:focus-within {
+  border-color: var(--sena-verde);
+  box-shadow: 0 0 0 3px rgba(57, 169, 0, 0.14);
+}
+
+.input-password input {
+  flex: 1;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  margin-bottom: 0 !important;
+  padding: 12px 0;
+  outline: none;
+}
+
+.input-password span {
+  cursor: pointer;
+  font-size: 18px;
+  user-select: none;
+}
+
+.toast-aprobacion-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  background: var(--sena-verde-suave);
+  color: var(--sena-verde);
+}
+
+.toast-aprobacion-close {
+  margin-left: auto;
+  border: 1px solid var(--border-color);
+  background: var(--bg-app);
+  color: var(--sena-texto-secundario);
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 999px;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toast-aprobacion-close:hover {
+  background: var(--bg-subtle);
+  color: var(--sena-texto-oscuro);
+}
+
+.toast-aprobacion-close:focus-visible {
+  outline: 2px solid var(--sena-verde);
+  outline-offset: 2px;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(18px) translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) translateY(0);
+  }
+}
+
+/* ========== Animaciones ========== */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes floatText {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes spinEmoji {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* ========== Paginación ========== */
+.paginacion {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 2rem;
+  padding: 1rem;
+}
+
+.btn-paginacion {
+  background: var(--bg-surface);
+  color: var(--sena-texto-oscuro);
+  border: 1.5px solid var(--border-strong);
+  padding: 0.65rem 1.25rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+}
+
+.btn-paginacion:hover:not(:disabled) {
+  border-color: var(--sena-verde);
+  color: var(--sena-verde-oscuro);
+  background: var(--sena-verde-suave);
+}
+
+.btn-paginacion:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pagina-info {
+  color: var(--sena-texto-secundario);
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 0.5rem 1rem;
+  background: var(--bg-surface);
+  border-radius: 8px;
+  border: 1.5px solid var(--border-color);
+}
+
+
+/* ========== Badge de notificaciones ========== */
+.btn-con-badge {
+  position: relative;
+  overflow: visible !important;
+}
+
+.notification-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: var(--sena-naranja);
+  color: var(--sena-blanco);
+  font-size: 0.68rem;
+  font-weight: 700;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  box-shadow: var(--shadow-sm);
+  z-index: 100;
+  border: 2px solid var(--bg-surface);
+  pointer-events: none;
+}
+
+/* ========== Media queries unificadas ========== */
+@media (max-width: 900px) {
+  .cursos-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cursos-disponibles-container {
+    padding: 1.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .welcome-card {
+    padding: 2rem;
+  }
+
+  .welcome-card h1 {
+    font-size: 1.6rem;
+  }
+
+  .btn-login,
+  .btn-ingresar {
+    width: 100%;
+  }
+
+  .login-form,
+  .registro-form {
+    width: 100%;
+    padding: 2rem;
+  }
+
+  .usuario-card,
+  .dashboard-card {
+    padding: 1.5rem;
+  }
+
+  .usuario-header {
+    flex-direction: column;
+    gap: 0.8rem;
+    text-align: center;
+  }
+
+  .header-top {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .header-buttons,
+  .usuario-header .header-buttons,
+  .gestion-cursos-header .header-buttons,
+  .verificar-cursos-header .header-buttons {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .btn-anim,
+  .notificacion-btn,
+  .btn-panel,
+  .btn-volver,
+  .gestion-cursos-header .btn-nuevo,
+  .btn-notificaciones,
+  .btn-evidencias,
+  .btn-cursos,
+  .btn-cerrar,
+  .btn-guardar,
+  .btn-cancelar,
+  .btn-restaurar,
+  .btn-accion {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .dashboard-grid,
+  .dashboard-section,
+  .cursos-grid,
+  .verificar-cursos-main .cursos-grid,
+  .estadisticas-grid,
+  .reportes-grid,
+  .monitoria-grid,
+  .form-row,
+  .detalles-grid,
+  .verificar-cursos-main .curso-info {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-top {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: flex-start;
+  }
+
+  .admin-header .header-buttons {
+    display: none;
+    margin-left: 0;
+    justify-content: flex-start;
+    flex-direction: column;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .admin-header .header-buttons.active {
+    display: flex;
+  }
+
+  .admin-header .header-buttons .btn-anim {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+    margin-left: 0;
+  }
+
+  .notificacion-card {
+    padding: 1.75rem 1.25rem;
+  }
+
+  .notificacion-title {
+    font-size: 1.45rem;
+  }
+
+  .notificacion-item,
+  .inscripcion-item,
+  .curso-preview-item,
+  .reporte-header,
+  .reporte-actions,
+  .form-actions,
+  .modal-actions,
+  .config-header,
+  .config-actions,
+  .monitoria-filtros,
+  .resumen-stats {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .gestion-cursos-main,
+  .cursos-disponibles-main,
+  .reportes-content,
+  .config-main,
+  .monitoria-main,
+  .verificar-cursos-main {
+    padding: 1rem;
+  }
+
+  .modal-content {
+    margin: 1rem;
+    padding: 1.5rem;
+  }
+
+  .paginacion {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .btn-paginacion {
+    width: 100%;
+    max-width: 200px;
+  }
+
+  .pagina-info {
+    order: -1;
+  }
+
+  .config-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .config-select {
+    width: 100%;
+  }
+
+  .card-header {
+    flex-wrap: wrap;
+  }
+
+  .monitoria-status-stack {
+    width: 100%;
+    margin-left: 0;
+    justify-items: stretch;
+  }
+
+  .monitoria-status-pill,
+  .monitoria-deuda-pill,
+  .filtro-btn,
+  .stat-item {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+/* ========== Unificación global de botones ========== */
+#root button:not([title="Quitar área"]):not(.btn-tour) {
+  min-height: 42px !important;
+  padding: 0.68rem 1.2rem !important;
+  border-radius: 10px !important;
+  font-size: 0.92rem !important;
+  font-weight: 600 !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease !important;
+}
+
+#root button:not([title="Quitar área"]):not(.btn-tour):hover:not(:disabled) {
+  transform: translateY(-1px) !important;
+  box-shadow: var(--btn-hover-shadow) !important;
+}
+
+#root button:not([title="Quitar área"]):not(.btn-tour):active:not(:disabled) {
+  transform: translateY(0) !important;
+}
+
+#root .btn-panel,
+#root .btn-volver,
+#root .btn-notificacion,
+#root .btn-notificaciones,
+#root .btn-cursos,
+#root .btn-mis-cursos,
+#root .btn-evidencias,
+#root .btn-ver-detalles,
+#root .btn-ver-todos,
+#root .notificacion-btn {
+  background: var(--sena-verde) !important;
+  color: var(--sena-blanco) !important;
+  border: none !important;
+}
+
+#root .btn-panel:hover,
+#root .btn-volver:hover,
+#root .btn-notificacion:hover,
+#root .btn-notificaciones:hover,
+#root .btn-cursos:hover,
+#root .btn-mis-cursos:hover,
+#root .btn-evidencias:hover,
+#root .btn-ver-detalles:hover,
+#root .btn-ver-todos:hover,
+#root .notificacion-btn:hover {
+  background: var(--sena-verde-hover) !important;
+}
+
+#root .notificacion-btn-danger {
+  background: #dc2626 !important;
+}
+
+#root .notificacion-btn-danger:hover {
+  background: #b91c1c !important;
+}
+

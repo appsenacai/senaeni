@@ -1,0 +1,313 @@
+/* ========== Cursos disponibles (estudiante) ========== */
+.cursos-disponibles-container {
+  min-height: 100vh;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto 4rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.cursos-disponibles-header {
+  background: var(--bg-surface);
+  padding: 1.5rem 2rem;
+  border: 1.5px solid var(--border-color);
+  border-top: none;
+  border-bottom: 2px solid var(--border-color);
+  border-radius: 0 0 14px 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.cursos-disponibles-header .header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.cursos-disponibles-header h2 {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--sena-texto-oscuro);
+}
+
+.cursos-disponibles-main {
+  flex: 1;
+  padding: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.welcome-section {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.welcome-section h3 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+  color: var(--sena-texto-oscuro);
+}
+
+.welcome-section p {
+  color: var(--sena-texto-secundario);
+  font-size: 1rem;
+}
+
+.loading-text {
+  text-align: center;
+  color: var(--sena-texto-secundario);
+  font-size: 1.1rem;
+  margin: 3rem 0;
+}
+
+.no-cursos {
+  text-align: center;
+  padding: 3rem;
+  background: var(--bg-surface);
+  border: 2px dashed var(--border-strong);
+  border-radius: 14px;
+  margin: 2rem 0;
+  box-shadow: var(--shadow-sm);
+}
+
+.no-cursos h4 {
+  color: var(--sena-texto-oscuro);
+  font-size: 1.3rem;
+  margin-bottom: 0.5rem;
+}
+
+.no-cursos p {
+  color: var(--sena-texto-secundario);
+}
+
+.btn-inscribirse {
+  background: var(--sena-verde);
+  color: var(--sena-blanco);
+  border: none;
+  padding: 0.8rem 1.4rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: all 0.2s ease;
+  width: 100%;
+}
+
+.btn-inscribirse:hover:not(:disabled) {
+  background: var(--sena-verde-hover);
+  transform: translateY(-1px);
+}
+
+.btn-inscribirse:disabled {
+  background: var(--border-strong);
+  cursor: not-allowed;
+}
+
+.enrolled-status {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0.6rem;
+}
+
+.enrolled-text {
+  background: var(--sena-verde-suave);
+  color: var(--sena-verde-oscuro);
+  border: 1.5px solid var(--sena-verde-borde);
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+/* Mis cursos */
+.mis-cursos-section {
+  margin-top: 3.5rem;
+  padding-top: 2rem;
+  border-top: 2px solid var(--border-color);
+}
+
+.mis-cursos-section h3 {
+  font-size: 1.45rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  color: var(--sena-texto-oscuro);
+  text-align: center;
+}
+
+.inscripciones-list {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.inscripcion-item {
+  background: var(--bg-surface);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1.5px solid var(--border-color);
+  border-left: 4px solid var(--sena-verde);
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s ease;
+}
+
+.inscripcion-item:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.inscripcion-info h5 {
+  color: var(--sena-texto-oscuro);
+  margin: 0 0 0.35rem 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.inscripcion-info p {
+  color: var(--sena-texto-secundario);
+  margin: 0 0 0.35rem 0;
+  font-size: 0.9rem;
+}
+
+.inscripcion-info small {
+  color: var(--sena-texto-suave);
+  font-size: 0.8rem;
+}
+
+.inscripcion-status {
+  display: flex;
+  align-items: center;
+}
+
+.status-active {
+  background: var(--sena-verde-suave);
+  color: var(--sena-verde-oscuro);
+  border: 1.5px solid var(--sena-verde-borde);
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+
+/* ========== Cursos Disponibles (Complementos Institucionales) ========== */
+.cursos-disponibles-container {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cursos-disponibles-header {
+  border-radius: 0;
+  border-left: none;
+  border-right: none;
+  padding: 1.5rem 2.5rem;
+}
+
+.cursos-disponibles-header .header-top {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.cursos-disponibles-subtitle {
+  color: var(--sena-texto-secundario);
+  font-size: 0.95rem;
+  margin: 0.25rem 0 0 0;
+}
+
+.curso-info-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.curso-info-item .bi {
+  color: var(--sena-verde);
+}
+
+.curso-alerta-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: 0.35rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+}
+
+.curso-alerta-badge .bi {
+  color: #b91c1c;
+}
+
+.enrolled-status {
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0;
+}
+
+.enrolled-status .enrolled-text {
+  width: 100%;
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.enrolled-status .notificacion-btn-danger,
+.inscripcion-status .notificacion-btn-danger,
+.inscripcion-status .btn-inscribirse {
+  width: 100%;
+  justify-content: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.inscripcion-status {
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.status-cancelled {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1.5px solid #fca5a5;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.inscripcion-fecha {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--sena-texto-suave);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 768px) {
+  .cursos-disponibles-header {
+    padding: 1.25rem 1rem;
+  }
+
+  .inscripcion-status {
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 0.75rem;
+  }
+}
+

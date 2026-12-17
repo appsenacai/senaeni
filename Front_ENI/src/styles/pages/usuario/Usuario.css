@@ -1,0 +1,336 @@
+/* ========== Vista usuario ========== */
+.usuario-container {
+  min-height: 100vh;
+  background-color: var(--bg-app);
+  color: var(--sena-texto-oscuro);
+  display: flex;
+  flex-direction: column;
+}
+
+.usuario-header {
+  background: var(--bg-surface);
+  color: var(--sena-texto-oscuro);
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+}
+
+.usuario-header h2 {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--sena-texto-oscuro);
+}
+
+.usuario-header button {
+  background: var(--sena-verde);
+  color: var(--sena-blanco);
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.usuario-header button:hover {
+  background: var(--sena-verde-hover);
+  transform: translateY(-1px);
+}
+
+.usuario-header .header-buttons {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.usuario-main {
+  flex-grow: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 2.5rem 1.5rem 80px 1.5rem;
+}
+
+.usuario-card {
+  background: var(--bg-surface);
+  border-radius: 14px;
+  padding: 2rem;
+  box-shadow: var(--shadow-md);
+  border: 1.5px solid var(--border-color);
+  border-top: 4px solid var(--sena-verde);
+  width: 100%;
+  max-width: 920px;
+  animation: fadeIn 0.4s ease-out;
+  color: var(--sena-texto-oscuro);
+}
+
+.usuario-card h3 {
+  color: var(--sena-texto-oscuro);
+  margin-bottom: 1rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1.5px solid var(--border-color);
+}
+
+.usuario-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1.5px solid var(--border-color);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.usuario-table th,
+.usuario-table td {
+  border-bottom: 1.5px solid var(--border-color);
+  padding: 12px 14px;
+  text-align: left;
+  color: var(--sena-texto-oscuro);
+}
+
+.usuario-table th {
+  background-color: var(--bg-app);
+  color: var(--sena-texto-secundario);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  font-weight: 700;
+}
+
+.usuario-table tr:hover td {
+  background-color: var(--bg-app);
+}
+
+.usuario-footer {
+  background: var(--bg-surface);
+  border-top: 2px solid var(--border-color);
+  color: var(--sena-texto-suave);
+  text-align: center;
+  padding: 1rem 0;
+  font-size: 0.88rem;
+}
+
+.btn-notificaciones {
+  background: var(--sena-naranja);
+  color: var(--sena-blanco);
+  border: none;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.btn-notificaciones:hover {
+  background: var(--sena-naranja-hover);
+  transform: translateY(-1px);
+}
+
+.btn-evidencias,
+.btn-cursos {
+  background: var(--sena-verde);
+  color: var(--sena-blanco);
+  border: none;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.btn-evidencias:hover,
+.btn-cursos:hover {
+  background: var(--sena-verde-hover);
+  transform: translateY(-1px);
+}
+
+/* Dashboard usuario */
+.dashboard-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.cursos-inscritos,
+.cursos-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--bg-app);
+  border: 1.5px solid var(--border-color);
+  border-radius: 12px;
+}
+
+.btn-ver-detalles {
+  background: var(--sena-verde);
+  color: var(--sena-blanco);
+  border: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  align-self: flex-start;
+}
+
+.btn-ver-detalles:hover {
+  background: var(--sena-verde-hover);
+  transform: translateY(-1px);
+}
+
+.cursos-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0.75rem 0;
+}
+
+.curso-preview-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg-surface);
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-color);
+}
+
+.curso-nombre {
+  color: var(--sena-texto-oscuro);
+  font-weight: 600;
+}
+
+.curso-nivel {
+  background: var(--sena-naranja-suave);
+  color: var(--sena-naranja-hover);
+  border: 1.5px solid #fdba74;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.btn-ver-todos {
+  background: var(--sena-verde);
+  color: var(--sena-blanco);
+  border: none;
+  padding: 0.75rem 1.4rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  align-self: flex-start;
+}
+
+.btn-ver-todos:hover {
+  background: var(--sena-verde-hover);
+  transform: translateY(-1px);
+}
+
+
+/* ========== Vista Usuario Unificada con Panel Admin ========== */
+.usuario-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: var(--bg-header, rgba(255, 255, 255, 0.96));
+  backdrop-filter: blur(10px);
+  border-bottom: 2px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  z-index: 100;
+  padding: 12px 20px;
+}
+
+.usuario-header .header-buttons {
+  margin-left: auto;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+.usuario-header .welcome-text,
+.usuario-header .btn-anim span {
+  white-space: nowrap;
+}
+
+.usuario-header .btn-anim {
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  box-shadow: none;
+}
+
+.usuario-header .btn-anim:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+#root .usuario-header .btn-cerrar {
+  background: #dc2626 !important;
+  color: var(--sena-blanco) !important;
+}
+
+#root .usuario-header .btn-cerrar:hover {
+  background: #b91c1c !important;
+}
+
+.usuario-main--dashboard {
+  margin-top: 88px;
+  text-align: center;
+  padding: 24px 20px 80px 20px;
+  flex: 1;
+  display: block;
+}
+
+.usuario-main--dashboard .dashboard-grid {
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+
+.usuario-card-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+  padding: 0.28rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--sena-verde-suave);
+  color: var(--sena-verde-oscuro);
+  border: 1px solid var(--sena-verde-borde);
+}
+
+.usuario-card-meta--formador {
+  background: var(--sena-naranja-suave);
+  color: var(--sena-naranja-hover);
+  border-color: #fdba74;
+}
+
+@media (max-width: 768px) {
+  .usuario-header .header-buttons {
+    display: none;
+    margin-left: 0;
+    justify-content: flex-start;
+    flex-direction: column;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .usuario-header .header-buttons.active {
+    display: flex;
+  }
+
+  .usuario-header .header-buttons .btn-anim {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+

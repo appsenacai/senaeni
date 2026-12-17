@@ -1,0 +1,393 @@
+/* ========== Monitoría ========== */
+.monitoria-container {
+  min-height: 100vh;
+  background-color: var(--bg-app);
+  color: var(--sena-texto-oscuro);
+  display: flex;
+  flex-direction: column;
+}
+
+.monitoria-header {
+  background: var(--bg-surface);
+  padding: 1.5rem 2rem;
+  border-bottom: 2px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.monitoria-header h2 {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--sena-texto-oscuro);
+  margin: 0 0 0.35rem 0;
+}
+
+.monitoria-subtitle {
+  color: var(--sena-texto-secundario);
+  font-size: 0.98rem;
+  margin: 0;
+}
+
+.monitoria-filtros {
+  display: flex;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.filtro-btn {
+  background: var(--bg-surface);
+  color: var(--sena-texto-secundario);
+  border: 1.5px solid var(--border-strong);
+  padding: 0.55rem 1.15rem;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.88rem;
+  transition: all 0.2s ease;
+}
+
+.filtro-btn:hover {
+  background: var(--bg-subtle);
+  color: var(--sena-texto-oscuro);
+}
+
+.filtro-btn.activo {
+  background: var(--sena-verde);
+  color: var(--sena-blanco);
+  border-color: var(--sena-verde);
+}
+
+.filtro-btn.pendiente.activo {
+  background: var(--sena-naranja);
+  border-color: var(--sena-naranja);
+}
+
+.filtro-btn.ok.activo {
+  background: var(--sena-verde);
+  border-color: var(--sena-verde);
+}
+
+.filtro-btn.revision.activo {
+  background: #0284c7;
+  border-color: #0284c7;
+}
+
+.filtro-btn.nuevo.activo {
+  background: #0d9488;
+  border-color: #0d9488;
+}
+
+.monitoria-main {
+  flex: 1;
+  padding: 0.5rem 2rem 2.5rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.monitoria-loading,
+.monitoria-empty {
+  text-align: center;
+  padding: 3rem;
+  color: var(--sena-texto-secundario);
+  font-size: 1.05rem;
+}
+
+.monitoria-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1.25rem;
+}
+
+.monitoria-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-surface);
+  border-radius: 14px;
+  padding: 1.35rem;
+  border: 1.5px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.monitoria-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.monitoria-card.card-pendiente {
+  border-left: 5px solid var(--sena-naranja);
+}
+
+.monitoria-card.card-ok {
+  border-left: 5px solid var(--sena-verde);
+}
+
+.monitoria-card.card-revision {
+  border-left: 5px solid #0284c7;
+}
+
+.monitoria-card.card-rechazado {
+  border-left: 5px solid #dc2626;
+}
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1.5px solid var(--border-color);
+}
+
+.formador-avatar {
+  width: 48px;
+  height: 48px;
+  background: var(--sena-verde-suave);
+  color: var(--sena-verde-oscuro);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+  border: 1.5px solid var(--sena-verde-borde);
+  flex-shrink: 0;
+}
+
+.formador-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.formador-info h3 {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--sena-texto-oscuro);
+  margin: 0 0 0.25rem 0;
+  line-height: 1.25;
+}
+
+.formador-email {
+  color: var(--sena-texto-suave);
+  font-size: 0.84rem;
+  margin: 0;
+}
+
+.monitoria-status-stack {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: end;
+  margin-left: auto;
+}
+
+.monitoria-status-pill,
+.monitoria-deuda-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+
+.monitoria-status-pill--al-dia {
+  color: var(--sena-verde-oscuro);
+  background: var(--sena-verde-suave);
+  border: 1.5px solid var(--sena-verde-borde);
+}
+
+.monitoria-status-pill--pendiente {
+  color: var(--sena-naranja-hover);
+  background: var(--sena-naranja-suave);
+  border: 1.5px solid #fdba74;
+}
+
+.monitoria-status-pill--pendiente-revision {
+  color: #1d4ed8;
+  background: #eff6ff;
+  border: 1.5px solid #93c5fd;
+}
+
+.monitoria-status-pill--rechazado,
+.monitoria-deuda-pill {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1.5px solid #fca5a5;
+}
+
+.card-body {
+  margin-bottom: 1rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.55rem 0.85rem;
+  border-radius: 8px;
+  background: var(--bg-app);
+  border: 1px solid var(--border-color);
+}
+
+.info-row .label {
+  color: var(--sena-texto-secundario);
+  font-size: 0.88rem;
+}
+
+.info-row .value {
+  color: var(--sena-texto-oscuro);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.info-row .value.alerta,
+.info-row.pendiente .label,
+.info-row.pendiente .value {
+  color: var(--sena-naranja-hover);
+}
+
+.info-row.rechazado .label,
+.info-row.rechazado .value {
+  color: #b91c1c;
+}
+
+.info-row.alerta {
+  background: var(--sena-naranja-suave);
+  border: 1.5px solid #fdba74;
+  margin-top: 0.35rem;
+}
+
+.card-footer {
+  padding-top: 0.85rem;
+  border-top: 1.5px solid var(--border-color);
+}
+
+.btn-detalle {
+  width: 100%;
+  background: var(--sena-verde);
+  color: var(--sena-blanco);
+  border: none;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+}
+
+.btn-detalle:hover {
+  background: var(--sena-verde-hover);
+}
+
+.monitoria-resumen {
+  background: var(--bg-surface);
+  padding: 1.5rem 2rem;
+  border-top: 2px solid var(--border-color);
+  margin-top: auto;
+}
+
+.monitoria-resumen h3 {
+  text-align: center;
+  color: var(--sena-texto-oscuro);
+  margin-bottom: 1rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.resumen-stats {
+  display: flex;
+  justify-content: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.stat-item {
+  text-align: center;
+  padding: 1rem 1.5rem;
+  background: var(--bg-app);
+  border: 1.5px solid var(--border-color);
+  border-radius: 12px;
+  min-width: 130px;
+}
+
+.stat-item.ok {
+  background: var(--sena-verde-suave);
+  border-color: var(--sena-verde-borde);
+}
+
+.stat-item.pendiente {
+  background: var(--sena-naranja-suave);
+  border-color: #fdba74;
+}
+
+.stat-item.revision {
+  background: #eff6ff;
+  border-color: #93c5fd;
+}
+
+.stat-number {
+  display: block;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--sena-texto-oscuro);
+}
+
+.stat-item.ok .stat-number {
+  color: var(--sena-verde-oscuro);
+}
+
+.stat-item.pendiente .stat-number {
+  color: var(--sena-naranja-hover);
+}
+
+.stat-item.revision .stat-number {
+  color: #1d4ed8;
+}
+
+.stat-label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--sena-texto-secundario);
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-top: 0.25rem;
+}
+
+
+/* ========== Monitoría (Ajuste botón de reporte) ========== */
+#root .btn-descargar-reporte {
+  margin-left: auto;
+  background: var(--sena-verde) !important;
+  color: var(--sena-blanco) !important;
+  border: none !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+#root .btn-descargar-reporte:hover:not(:disabled) {
+  background: var(--sena-verde-hover) !important;
+}
+
+#root .btn-descargar-reporte:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+  #root .btn-descargar-reporte {
+    margin-left: 0;
+    width: 100%;
+    justify-content: center;
+  }
+}
+

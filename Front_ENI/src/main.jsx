@@ -1,27 +1,30 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import Principal from "./Principal";
-import Registro from "./Register";
-import Login from "./Login";
-import Usuario from "./Usuario";
-import RutaProtegida from "./RutaProtegida";
-import Administrador from "./Admin";
-import GestionCursos from "./GestionCursos";
-import GestionUsuarios from "./Gestion_Usuarios";
-import CursosDisponibles from "./CursosDisponibles";
-import VerificarMisCursos from "./VerificarMisCursos";
-import EnviarNotificacionPorArea from "./notificaciones";
-import MisNotificaciones from "./MisNotificaciones";
-import SubirEvidencias from "./SubirEvidencias";
-import Configuracion from "./Configuracion";
-import Monitoria from "./Monitoria";
-import DetallesFormador from "./DetallesFormador";
-import BulkUpload from "./BulkUpload";
-import BulkUploadCourses from "./BulkUploadCourses";
-import TourHelpButton from "./TourHelpButton";
+import Principal from "./pages/public/Principal";
+import Registro from "./pages/auth/Register";
+import Login from "./pages/auth/Login";
+import Usuario from "./pages/usuario/Usuario";
+import RutaProtegida from "./components/common/RutaProtegida";
+import Administrador from "./pages/admin/Admin";
+import GestionCursos from "./pages/cursos/GestionCursos";
+import GestionUsuarios from "./pages/admin/Gestion_Usuarios";
+import CursosDisponibles from "./pages/cursos/CursosDisponibles";
+import VerificarMisCursos from "./pages/cursos/VerificarMisCursos";
+import EnviarNotificacionPorArea from "./pages/notificaciones/notificaciones";
+import MisNotificaciones from "./pages/notificaciones/MisNotificaciones";
+import SubirEvidencias from "./pages/usuario/SubirEvidencias";
+import Configuracion from "./pages/usuario/Configuracion";
+import Monitoria from "./pages/admin/Monitoria";
+import DetallesFormador from "./pages/admin/DetallesFormador";
+import BulkUpload from "./pages/admin/BulkUpload";
+import BulkUploadCourses from "./pages/cursos/BulkUploadCourses";
+import TourHelpButton from "./components/common/TourHelpButton";
+import { initTheme } from "./utils/theme";
 import 'bootstrap-icons/font/bootstrap-icons.css';
-import "./css/global.css";
+import "./styles/global.css";
+
+initTheme();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
