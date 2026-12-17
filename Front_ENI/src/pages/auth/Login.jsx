@@ -12,32 +12,8 @@ export default function Login() {
   const [captchaToken, setCaptchaToken] = useState(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [mostrarPassword, setMostrarPassword] = useState(false);
-  // TEMPORAL: rol para acceso sin backend en pruebas de frontend
-  const [devRol, setDevRol] = useState("Administrador");
   const recaptchaRef = useRef(null);
   const navigate = useNavigate();
-
-  // TEMPORAL: Inicio de sesión simulado para probar vistas y roles sin backend
-  const handleDevLogin = () => {
-    const mockUsuario = {
-      id: 1,
-      nombre: `Prueba (${devRol})`,
-      email: "prueba@sena.edu.co",
-      rol: devRol,
-      areaId: 1,
-      estado: "Activo",
-    };
-
-    localStorage.setItem("token", "dev-mock-token");
-    localStorage.setItem("usuario", JSON.stringify(mockUsuario));
-    localStorage.setItem("requiereCambioPassword", "false");
-
-    if (devRol === "Administrador") {
-      navigate("/administrador");
-    } else {
-      navigate("/usuario");
-    }
-  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -217,39 +193,6 @@ export default function Login() {
               onClick={() => navigate("/")}
             >
               <i className="bi bi-arrow-left" aria-hidden="true"></i> Volver al inicio
-            </button>
-          </div>
-
-          {/* TEMPORAL: Acceso sin backend para pruebas de interfaz y roles */}
-          <div
-            style={{
-              marginTop: "1rem",
-              paddingTop: "1rem",
-              borderTop: "1px dashed rgba(0, 0, 0, 0.15)",
-            }}
-          >
-            <div className="login-field-group" style={{ marginBottom: "0.75rem" }}>
-              <label htmlFor="dev-rol">
-                <i className="bi bi-tools" aria-hidden="true"></i> Modo prueba sin backend (Rol)
-              </label>
-              <select
-                id="dev-rol"
-                value={devRol}
-                onChange={(e) => setDevRol(e.target.value)}
-              >
-                <option value="Administrador">Administrador</option>
-                <option value="Formador">Formador</option>
-                <option value="Usuario">Usuario</option>
-                <option value="Editor">Editor</option>
-              </select>
-            </div>
-            <button
-              type="button"
-              className="btn-volver"
-              style={{ width: "100%" }}
-              onClick={handleDevLogin}
-            >
-              <i className="bi bi-unlock-fill" aria-hidden="true"></i> Entrar sin iniciar sesión ({devRol})
             </button>
           </div>
 
