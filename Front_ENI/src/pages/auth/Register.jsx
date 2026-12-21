@@ -1,9 +1,9 @@
 import React, { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import ReCAPTCHA from "react-google-recaptcha";
+import TurnstileWidget from "../../components/TurnstileWidget";
 import { abbreviateAreaName } from "../../utils/areaLabel";
 import { apiUrl } from "../../config/api";
-import { RECAPTCHA_SITE_KEY } from "../../config/recaptcha";
+import { TURNSTILE_SITE_KEY } from "../../config/turnstile";
 import heroAutomatizacion from "../../assets/icons/hero-automatizacion.svg";
 import "../../styles/pages/auth/Register.css";
 
@@ -25,7 +25,7 @@ export default function Registro() {
   const [areas, setAreas] = useState([]);
   const [mostrarPassword, setMostrarPassword] = useState(false);
   const [captchaToken, setCaptchaToken] = useState(null);
-  const recaptchaRef = useRef(null);
+  const turnstileRef = useRef(null);
 
   useEffect(() => {
     fetch(apiUrl("/api/areas"))
@@ -57,7 +57,7 @@ export default function Registro() {
     if (!captchaToken) {
       setMensaje({
         tipo: "error",
-        texto: "Por favor completa la verificación reCAPTCHA",
+        texto: "Por favor completa la verificación de seguridad",
       });
       return;
     }
@@ -76,8 +76,8 @@ export default function Registro() {
       const data = await res.json();
 
       if (res.ok) {
-        if (recaptchaRef.current) {
-          recaptchaRef.current.reset();
+        if (turnstileRef.current) {
+          turnstileRef.current.reset();
         }
         setCaptchaToken(null);
 
@@ -101,8 +101,8 @@ export default function Registro() {
           tipo: "error",
           texto: `${data.mensaje}${data.error ? ` - ${data.error}` : ""}`,
         });
-        if (recaptchaRef.current) {
-          recaptchaRef.current.reset();
+        if (turnstileRef.current) {
+          turnstileRef.current.reset();
         }
         setCaptchaToken(null);
       }
@@ -112,8 +112,8 @@ export default function Registro() {
         tipo: "warn",
         texto: "No se pudo conectar al servidor",
       });
-      if (recaptchaRef.current) {
-        recaptchaRef.current.reset();
+      if (turnstileRef.current) {
+        turnstileRef.current.reset();
       }
       setCaptchaToken(null);
     }
@@ -254,10 +254,10 @@ export default function Registro() {
           )}
 
           <div className="recaptcha-container">
-            <ReCAPTCHA
-              ref={recaptchaRef}
-              sitekey={RECAPTCHA_SITE_KEY}
-              onChange={handleCaptchaChange}
+            <TurnstileWidget
+              ref={turnstileRef}
+              siteKey={TURNSTILE_SITE_KEY}
+              onVerify={handleCaptchaChange}
             />
           </div>
 

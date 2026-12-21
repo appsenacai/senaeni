@@ -476,11 +476,6 @@ router.post("/login", verifyCaptcha, async (req, res) => {
     });
     if (!user) return res.status(401).json({ mensaje: "Usuario no encontrado" });
 
-    // Debug: mostrar documento del usuario y password ingresada
-    console.log("Usuario encontrado:", user.email);
-    console.log("Documento del usuario:", user.documento);
-    console.log("Password ingresada:", password);
-
     // Verificar contraseña: debe coincidir con el documento del usuario
     // NO hacer trim() en la contraseña para mantener exactitud
     const documentoUsuario = (user.documento || "").trim();

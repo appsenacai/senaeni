@@ -1,8 +1,8 @@
 import React, { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import ReCAPTCHA from "react-google-recaptcha";
+import TurnstileWidget from "../../components/TurnstileWidget";
 import { apiUrl } from "../../config/api";
-import { RECAPTCHA_SITE_KEY } from "../../config/recaptcha";
+import { TURNSTILE_SITE_KEY } from "../../config/turnstile";
 import { getHeroBackground } from "../../utils/theme";
 import "../../styles/pages/auth/Login.css";
 
@@ -12,7 +12,7 @@ export default function Login() {
   const [captchaToken, setCaptchaToken] = useState(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [mostrarPassword, setMostrarPassword] = useState(false);
-  const recaptchaRef = useRef(null);
+  const turnstileRef = useRef(null);
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -32,7 +32,7 @@ export default function Login() {
     if (!captchaToken) {
       setMensaje({
         tipo: "error",
-        texto: "Por favor completa la verificación reCAPTCHA",
+        texto: "Por favor completa la verificación de seguridad",
       });
       return;
     }
@@ -64,8 +64,8 @@ export default function Login() {
           texto: "Inicio de sesión exitoso",
         });
 
-        if (recaptchaRef.current) {
-          recaptchaRef.current.reset();
+        if (turnstileRef.current) {
+          turnstileRef.current.reset();
         }
         setCaptchaToken(null);
 
@@ -84,8 +84,8 @@ export default function Login() {
           texto: data.mensaje || "Credenciales incorrectas",
         });
 
-        if (recaptchaRef.current) {
-          recaptchaRef.current.reset();
+        if (turnstileRef.current) {
+          turnstileRef.current.reset();
         }
         setCaptchaToken(null);
       }
@@ -96,8 +96,8 @@ export default function Login() {
         texto: "No se pudo conectar al servidor",
       });
 
-      if (recaptchaRef.current) {
-        recaptchaRef.current.reset();
+      if (turnstileRef.current) {
+        turnstileRef.current.reset();
       }
       setCaptchaToken(null);
     } finally {
@@ -170,10 +170,10 @@ export default function Login() {
           </div>
 
           <div className="recaptcha-container">
-            <ReCAPTCHA
-              ref={recaptchaRef}
-              sitekey={RECAPTCHA_SITE_KEY}
-              onChange={handleCaptchaChange}
+            <TurnstileWidget
+              ref={turnstileRef}
+              siteKey={TURNSTILE_SITE_KEY}
+              onVerify={handleCaptchaChange}
             />
           </div>
 
