@@ -1,5 +1,7 @@
 import heroDark from "../assets/icons/hero-automatizacion.svg";
 import heroLight from "../assets/icons/hero-automatizacion-light.svg";
+import logoDefault from "../assets/images/eni360-logo.svg";
+import logoClaro from "../assets/images/eni360-logo-claro.svg";
 
 const CONFIG_STORAGE_KEY = "configuracion";
 
@@ -60,11 +62,20 @@ export function initTheme() {
   return stored;
 }
 
+function getActiveTheme() {
+  return document.documentElement.getAttribute("data-theme") || getStoredConfig().tema;
+}
+
 /**
  * Returns the hero background asset matching the active theme.
  */
 export function getHeroBackground() {
-  const activeTheme =
-    document.documentElement.getAttribute("data-theme") || getStoredConfig().tema;
-  return activeTheme === "oscuro" ? heroDark : heroLight;
+  return getActiveTheme() === "oscuro" ? heroDark : heroLight;
+}
+
+/**
+ * Returns the brand logo asset matching the active theme.
+ */
+export function getBrandLogo() {
+  return getActiveTheme() === "oscuro" ? logoClaro : logoDefault;
 }

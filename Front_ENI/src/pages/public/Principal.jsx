@@ -1,13 +1,13 @@
 import React from "react";
 import { Container, Row, Col, Navbar } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
-import logoEni from "../../assets/images/eni360-logo.svg";
-import { getHeroBackground } from "../../utils/theme";
+import { getBrandLogo, getHeroBackground } from "../../utils/theme";
 import "../../styles/pages/public/Principal.css";
 
 const Principal = () => {
   const navigate = useNavigate();
   const heroBg = getHeroBackground();
+  const logoEni = getBrandLogo();
 
   return (
     <div className="principal-page">
