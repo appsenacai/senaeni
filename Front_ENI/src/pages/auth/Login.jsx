@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import TurnstileWidget from "../../components/TurnstileWidget";
 import { apiUrl } from "../../config/api";
@@ -11,9 +11,21 @@ export default function Login() {
   const [mensaje, setMensaje] = useState(null); // { tipo: 'ok' | 'warn' | 'error', texto: string }
   const [captchaToken, setCaptchaToken] = useState(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [isRedirecting, setIsRedirecting] = useState(false);
   const [mostrarPassword, setMostrarPassword] = useState(false);
   const turnstileRef = useRef(null);
+  const redirectTimeoutRef = useRef(null);
   const navigate = useNavigate();
+
+  const isBusy = isLoggingIn || isRedirecting;
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimeoutRef.current) {
+        clearTimeout(redirectTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -27,6 +39,7 @@ export default function Login() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isBusy) return;
     setMensaje(null);
 
     if (!captchaToken) {
@@ -59,6 +72,7 @@ export default function Login() {
           data.requiereCambioPassword ? "true" : "false"
         );
 
+        setIsRedirecting(true);
         setMensaje({
           tipo: "ok",
           texto: "Inicio de sesión exitoso",
@@ -69,7 +83,7 @@ export default function Login() {
         }
         setCaptchaToken(null);
 
-        setTimeout(() => {
+        redirectTimeoutRef.current = setTimeout(() => {
           if (data.requiereCambioPassword) {
             navigate("/configuracion");
           } else if (data.usuario.rol === "Administrador") {
@@ -77,7 +91,7 @@ export default function Login() {
           } else {
             navigate("/usuario");
           }
-        }, 1500);
+        }, 500);
       } else {
         setMensaje({
           tipo: "error",
@@ -136,6 +150,7 @@ export default function Login() {
               placeholder="Correo electrónico SENA"
               value={formData.email}
               onChange={handleChange}
+              disabled={isBusy}
               required
             />
           </div>
@@ -152,12 +167,14 @@ export default function Login() {
                 placeholder="Número de documento (Cédula)"
                 value={formData.password}
                 onChange={handleChange}
+                disabled={isBusy}
                 required
               />
               <button
                 type="button"
                 className="password-toggle-btn"
                 onClick={() => setMostrarPassword(!mostrarPassword)}
+                disabled={isBusy}
                 aria-label={mostrarPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
                 title={mostrarPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
               >
@@ -181,16 +198,23 @@ export default function Login() {
             <button
               type="submit"
               className="btn-guardar"
-              disabled={isLoggingIn || !captchaToken}
+              disabled={isBusy || !captchaToken}
             >
               <i className="bi bi-box-arrow-in-right" aria-hidden="true"></i>
-              <span>{isLoggingIn ? "Iniciando sesión..." : "Entrar"}</span>
+              <span>
+                {isRedirecting
+                  ? "Redirigiendo..."
+                  : isLoggingIn
+                    ? "Iniciando sesión..."
+                    : "Entrar"}
+              </span>
             </button>
 
             <button
               type="button"
               className="btn-volver"
               onClick={() => navigate("/")}
+              disabled={isBusy}
             >
               <i className="bi bi-arrow-left" aria-hidden="true"></i> Volver al inicio
             </button>
