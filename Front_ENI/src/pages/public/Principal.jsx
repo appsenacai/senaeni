@@ -1,7 +1,7 @@
 import React from "react";
 import { Container, Row, Col, Navbar } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
-import logoEni from "../../assets/images/logo-eni.png";
+import logoEni from "../../assets/images/eni360-logo.svg";
 import { getHeroBackground } from "../../utils/theme";
 import "../../styles/pages/public/Principal.css";
 
@@ -12,15 +12,17 @@ const Principal = () => {
   return (
     <div className="principal-page">
       {/* Navbar centrado */}
-      <Navbar className="principal-navbar sticky-top py-3">
-        <Container fluid className="justify-content-center px-3 px-md-4">
+      <Navbar className="principal-navbar sticky-top">
+        <Container fluid className="principal-navbar-container">
           <div className="principal-navbar-inner">
-            <div className="logo-badge-wrap">
-              <img src={logoEni} alt="ENI Logo" className="logo-eni" />
-            </div>
-            <div className="navbar-divider d-none d-sm-block"></div>
-            <span className="titulo-principal-navbar d-none d-sm-block">
-              Escuela Nacional de Instructores
+            <img
+              src={logoEni}
+              alt="ENI 360° Logo"
+              className="logo-eni"
+            />
+            <div className="navbar-divider" aria-hidden="true"></div>
+            <span className="titulo-principal-navbar">
+              ESCUELA NACIONAL DE INSTRUCTORES
             </span>
           </div>
         </Container>
@@ -72,12 +74,13 @@ const Principal = () => {
       <footer className="principal-footer">
         <Container>
           <div className="principal-footer-brand">
-            <div className="logo-badge-wrap logo-badge-wrap--footer">
-              <img src={logoEni} alt="ENI Logo" className="logo-eni--footer" />
-            </div>
-            <h5 className="principal-footer-title">ENI 360°</h5>
+            <img
+              src={logoEni}
+              alt="ENI 360° Logo"
+              className="logo-eni--footer"
+            />
             <p className="principal-footer-subtitle">
-              SENA - Colombia {new Date().getFullYear()}
+              SENA · Colombia 2026
             </p>
           </div>
 

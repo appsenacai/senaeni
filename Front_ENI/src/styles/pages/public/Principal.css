@@ -100,39 +100,11 @@ footer a:hover {
   color: var(--sena-texto-oscuro);
 }
 
-.principal-navbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  background: var(--bg-header, rgba(255, 255, 255, 0.96));
-  backdrop-filter: blur(10px);
-  border-bottom: 2px solid var(--border-color);
-  box-shadow: var(--shadow-sm);
+.principal-navbar-container {
   width: 100%;
-  z-index: 1000;
-}
-
-.titulo-principal-navbar {
-  position: relative;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 1.5rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-  white-space: nowrap;
-  color: var(--sena-azul-oscuro);
-}
-
-.logo-eni {
-  height: 76px;
-  width: auto;
-  position: absolute;
-  top: 8px;
-  left: 20px;
-  z-index: 20;
-  transition: transform 0.3s ease;
+  display: flex;
+  justify-content: center;
+  padding: 0.75rem 1.5rem;
 }
 
 .hero-section {
@@ -228,16 +200,6 @@ footer a:hover {
   color: var(--sena-verde);
 }
 
-@media (max-width: 992px) {
-  .titulo-principal-navbar {
-    font-size: 1.15rem;
-    position: static;
-    transform: none;
-    margin-left: 10px;
-  }
-}
-
-
 /* ========== Página Principal (Landing ENI) ========== */
 .principal-page {
   min-height: 100vh;
@@ -248,6 +210,11 @@ footer a:hover {
 }
 
 .principal-navbar {
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
   background: var(--bg-header, rgba(255, 255, 255, 0.96));
   backdrop-filter: blur(10px);
   border-bottom: 1.5px solid var(--border-color);
@@ -262,48 +229,65 @@ footer a:hover {
   gap: 0.9rem;
 }
 
-.logo-badge-wrap {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: #ffffff;
-  border: 1.5px solid var(--border-color);
-  border-radius: 10px;
-  padding: 0.3rem 0.55rem;
-  box-shadow: var(--shadow-sm);
-}
-
-.logo-badge-wrap--footer {
-  padding: 0.45rem 0.75rem;
-  border-radius: 12px;
-  margin-bottom: 0.75rem;
-}
-
 .logo-eni {
-  height: 34px;
+  height: 36px;
   width: auto;
   object-fit: contain;
   display: block;
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .logo-eni--footer {
-  height: 44px;
+  height: 48px;
   width: auto;
   object-fit: contain;
   display: block;
+  margin: 0 auto;
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .navbar-divider {
-  width: 1.5px;
-  height: 28px;
-  background-color: var(--border-strong);
+  width: 1px;
+  height: 24px;
+  background-color: #e5e7eb;
+  flex-shrink: 0;
+}
+
+:root[data-theme="oscuro"] .navbar-divider {
+  background-color: var(--border-color);
 }
 
 .titulo-principal-navbar {
-  font-weight: 700;
-  font-size: 1.02rem;
-  color: var(--sena-texto-oscuro);
-  letter-spacing: 0.2px;
+  font-weight: 500;
+  font-size: 0.8125rem;
+  color: var(--sena-texto-secundario);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+@media (max-width: 640px) {
+  .principal-navbar-container {
+    padding: 0.65rem 1rem;
+  }
+
+  .logo-eni {
+    height: 32px;
+  }
+
+  .navbar-divider,
+  .titulo-principal-navbar {
+    display: none;
+  }
+
+  .logo-eni--footer {
+    height: 42px;
+  }
 }
 
 /* Hero Section institucional con SVG de automatización */
@@ -426,19 +410,16 @@ footer a:hover {
 }
 
 .principal-footer-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   margin-bottom: 1.25rem;
-}
-
-.principal-footer-title {
-  color: var(--sena-texto-oscuro);
-  font-weight: 700;
-  margin: 0 0 0.2rem 0;
 }
 
 .principal-footer-subtitle {
   font-size: 0.85rem;
   color: var(--sena-texto-suave);
-  margin: 0;
+  margin: 0.5rem 0 0 0;
 }
 
 .principal-social-links {
