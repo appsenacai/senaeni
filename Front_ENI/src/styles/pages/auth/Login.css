@@ -209,6 +209,7 @@
 
 .login-form .password-input-wrapper input {
   padding-right: 3rem;
+  margin-bottom: 0;
 }
 
 .recaptcha-container {
