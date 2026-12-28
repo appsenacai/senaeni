@@ -297,9 +297,10 @@
 
 #root .password-toggle-btn {
   position: absolute !important;
-  top: -25%;
+  top: 50% !important;
   right: 0.6rem !important;
-  transform: translateY(20%) !important;
+  margin-top: 0 !important;
+  transform: translateY(-50%) !important;
   min-height: 32px !important;
   width: 34px;
   height: 32px;
@@ -313,12 +314,18 @@
   border-radius: 6px !important;
   font-size: 1.15rem !important;
   box-shadow: none !important;
-  transition: color 0.18s ease, background-color 0.18s ease !important;
+  transition: transform 0.18s ease, color 0.18s ease, background-color 0.18s ease !important;
 }
 
-#root .password-toggle-btn:hover,
+#root .password-toggle-btn:hover {
+  transform: translateY(calc(-50% - 2px)) !important;
+  box-shadow: none !important;
+  background: var(--bg-app) !important;
+  color: var(--sena-verde) !important;
+}
+
 #root .password-toggle-btn:active {
-  transform: translateY(20%) !important;
+  transform: translateY(-50%) !important;
   box-shadow: none !important;
   background: var(--bg-app) !important;
   color: var(--sena-verde) !important;
