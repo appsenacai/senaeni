@@ -85,17 +85,59 @@ const Principal = () => {
           </div>
 
           <div className="principal-social-links">
-            <a href="#" className="social-link" aria-label="Facebook">
+            <a
+              href="https://www.facebook.com/SENA/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="social-link"
+              aria-label="Facebook oficial del SENA"
+            >
               <i className="bi bi-facebook" aria-hidden="true"></i>
             </a>
-            <a href="#" className="social-link" aria-label="Twitter / X">
+            <a
+              href="https://x.com/SENAComunica"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="social-link"
+              aria-label="X (Twitter) oficial del SENA"
+            >
               <i className="bi bi-twitter-x" aria-hidden="true"></i>
             </a>
-            <a href="#" className="social-link" aria-label="Instagram">
+            <a
+              href="https://www.instagram.com/senacomunica/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="social-link"
+              aria-label="Instagram oficial del SENA"
+            >
               <i className="bi bi-instagram" aria-hidden="true"></i>
             </a>
-            <a href="#" className="social-link" aria-label="LinkedIn">
+            <a
+              href="https://www.linkedin.com/school/servicio-nacional-de-aprendizaje-sena/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="social-link"
+              aria-label="LinkedIn oficial del SENA"
+            >
               <i className="bi bi-linkedin" aria-hidden="true"></i>
+            </a>
+            <a
+              href="https://www.youtube.com/@SENAComunica"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="social-link"
+              aria-label="YouTube oficial del SENA"
+            >
+              <i className="bi bi-youtube" aria-hidden="true"></i>
+            </a>
+            <a
+              href="https://www.tiktok.com/@senacomunica_"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="social-link"
+              aria-label="TikTok oficial del SENA"
+            >
+              <i className="bi bi-tiktok" aria-hidden="true"></i>
             </a>
           </div>
 
