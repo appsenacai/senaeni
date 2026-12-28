@@ -10,6 +10,7 @@ export default function GestionUsuarios() {
   const [usuarios, setUsuarios] = useState([]);
   const [loading, setLoading] = useState(false);
   const [filtro, setFiltro] = useState("");
+  const [menuAbierto, setMenuAbierto] = useState(false);
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [usuarioEditando, setUsuarioEditando] = useState(null);
   const [formData, setFormData] = useState({
@@ -146,7 +147,16 @@ export default function GestionUsuarios() {
             </h2>
           </div>
 
-          <div className="header-buttons">
+          <button
+            className="menu-toggle"
+            type="button"
+            aria-label="Abrir o cerrar menú"
+            onClick={() => setMenuAbierto((prev) => !prev)}
+          >
+            <i className={`bi ${menuAbierto ? "bi-x-lg" : "bi-list"}`} aria-hidden="true"></i>
+          </button>
+
+          <div className={`header-buttons ${menuAbierto ? "active" : ""}`}>
             <button
               className="btn-panel"
               onClick={volverAlPanel}

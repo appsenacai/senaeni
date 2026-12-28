@@ -229,3 +229,19 @@
   border-top: 1.5px solid var(--border-color);
 }
 
+@media (max-width: 768px) {
+  .gestion-content .filtros-container {
+    padding: 1rem;
+  }
+
+  .search-bar {
+    min-width: 0;
+    max-width: none;
+    width: 100%;
+  }
+
+  .form-buttons {
+    flex-direction: column;
+  }
+}
+

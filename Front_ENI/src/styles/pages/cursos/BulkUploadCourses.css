@@ -113,3 +113,9 @@
   color: #b91c1c;
 }
 
+@media (max-width: 768px) {
+  .bulk-cursos-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

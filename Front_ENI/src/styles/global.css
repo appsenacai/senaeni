@@ -384,10 +384,33 @@ input:-webkit-autofill:focus {
     grid-template-columns: 1fr;
   }
 
+  .admin-header,
+  .usuario-header {
+    position: sticky;
+    top: 0;
+  }
+
+  .admin-main,
+  .usuario-main--dashboard {
+    margin-top: 0;
+  }
+
   .admin-top {
     flex-wrap: wrap;
-    justify-content: flex-start;
-    align-items: flex-start;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .admin-welcome {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .admin-header .welcome-text,
+  .usuario-header .welcome-text {
+    white-space: normal;
+    word-break: break-word;
+    font-size: 1rem;
   }
 
   .admin-header .header-buttons {
@@ -403,13 +426,16 @@ input:-webkit-autofill:focus {
     display: flex;
   }
 
-  .admin-header .header-buttons .btn-anim {
+  .admin-header .header-buttons .btn-anim,
+  .admin-header .header-buttons .btn-panel,
+  .usuario-header .header-buttons .btn-panel {
     width: 100%;
     justify-content: flex-start;
   }
 
   .menu-toggle {
     display: inline-flex;
+    flex-shrink: 0;
     margin-left: 0;
   }
 

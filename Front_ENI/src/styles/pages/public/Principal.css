@@ -461,3 +461,28 @@ footer a:hover {
   margin: 0.2rem 0;
 }
 
+@media (max-width: 768px) {
+  .principal-page .hero-section {
+    min-height: 70vh;
+    padding: 3.5rem 1.25rem 3rem;
+  }
+
+  .hero-svg-bg {
+    background-position: left center;
+    background-size: cover;
+  }
+
+  .hero-overlay {
+    opacity: 0.72;
+    background: radial-gradient(
+      circle at center,
+      var(--bg-surface) 0%,
+      transparent 90%
+    );
+  }
+
+  .principal-footer {
+    padding-bottom: 4.5rem;
+  }
+}
+
