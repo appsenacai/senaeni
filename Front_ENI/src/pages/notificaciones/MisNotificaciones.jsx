@@ -233,15 +233,26 @@ export default function MisNotificaciones() {
   return (
     <div className="notificacion-page">
       <div className="notificacion-card mis-notificaciones-card">
-        <h2 className="notificacion-title">
-          <i className="bi bi-mailbox2 emoji-bounce" aria-hidden="true"></i>{" "}
-          Mis notificaciones {noLeidas > 0 && `(${noLeidas} sin leer)`}
-        </h2>
-        <p className="notificacion-subtitle">
-          {esAdmin
-            ? "Aquí verás las evidencias que los usuarios han subido y las notificaciones del sistema."
-            : "Aquí verás todos los mensajes que el administrador ha enviado a tu red."}
-        </p>
+        <div className="notificacion-card-header">
+          <div>
+            <h2 className="notificacion-title">
+              <i className="bi bi-mailbox2 emoji-bounce" aria-hidden="true"></i>{" "}
+              Mis notificaciones {noLeidas > 0 && `(${noLeidas} sin leer)`}
+            </h2>
+            <p className="notificacion-subtitle">
+              {esAdmin
+                ? "Aquí verás las evidencias que los usuarios han subido y las notificaciones del sistema."
+                : "Aquí verás todos los mensajes que el administrador ha enviado a tu red."}
+            </p>
+          </div>
+          <button
+            type="button"
+            className="btn-panel"
+            onClick={() => navigate(esAdmin ? "/administrador" : "/usuario")}
+          >
+            <i className="bi bi-house-door-fill" aria-hidden="true"></i> Panel de Usuario
+          </button>
+        </div>
 
         <div className="form-group fecha-filtro-group">
           <label>

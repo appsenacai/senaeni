@@ -13,7 +13,9 @@
   border-bottom: 2px solid var(--border-color);
   box-shadow: var(--shadow-sm);
   display: flex;
+  justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   gap: 1.25rem;
 }
 
@@ -99,9 +101,9 @@
 
 .password-toggle-btn {
   position: absolute;
-  top: -25%;
+  top: 50%;
   right: 0.65rem;
-  transform: translateY(20%);
+  transform: translateY(-50%);
   border: 1px solid var(--border-strong);
   background: var(--bg-app);
   color: var(--sena-texto-secundario);

@@ -316,3 +316,22 @@
   color: #b91c1c;
 }
 
+.notificacion-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.notificacion-card-header .notificacion-title {
+  margin-bottom: 0.4rem;
+}
+
+@media (max-width: 768px) {
+  .notificacion-card-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+

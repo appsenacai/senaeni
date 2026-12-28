@@ -135,13 +135,24 @@ export default function SubirEvidencias() {
   return (
     <div className="notificacion-page">
       <div className="notificacion-card">
-        <h2 className="notificacion-title">
-          <i className="bi bi-cloud-arrow-up-fill emoji-bounce" aria-hidden="true"></i>{" "}
-          Reporte de Información y Evidencias
-        </h2>
-        <p className="notificacion-subtitle">
-          Información institucional del instructor cargada automáticamente.
-        </p>
+        <div className="notificacion-card-header">
+          <div>
+            <h2 className="notificacion-title">
+              <i className="bi bi-cloud-arrow-up-fill emoji-bounce" aria-hidden="true"></i>{" "}
+              Reporte de Información y Evidencias
+            </h2>
+            <p className="notificacion-subtitle">
+              Información institucional del instructor cargada automáticamente.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="btn-panel"
+            onClick={() => navigate("/usuario")}
+          >
+            <i className="bi bi-house-door-fill" aria-hidden="true"></i> Panel de Usuario
+          </button>
+        </div>
 
         <div className="form-group evidencias-drive-box">
           <label>

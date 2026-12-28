@@ -180,14 +180,14 @@ export default function Configuracion() {
   return (
     <div className="config-container">
       <header className="config-header">
+        <h2>
+          <i className="bi bi-gear-fill emoji-bounce" aria-hidden="true"></i> Configuración del Sistema
+        </h2>
         {!requiereCambioPassword && (
           <button className="btn-volver" onClick={() => navigate(-1)} type="button">
             <i className="bi bi-arrow-left" aria-hidden="true"></i> Volver
           </button>
         )}
-        <h2>
-          <i className="bi bi-gear-fill emoji-bounce" aria-hidden="true"></i> Configuración del Sistema
-        </h2>
       </header>
 
       <main className="config-main">

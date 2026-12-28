@@ -83,13 +83,24 @@ export default function EnviarNotificacionPorArea() {
   return (
     <div className="notificacion-page">
       <div className="notificacion-card">
-        <h2 className="notificacion-title">
-          <i className="bi bi-bell-fill emoji-bounce" aria-hidden="true"></i> Enviar notificación por Red
-        </h2>
-        <p className="notificacion-subtitle">
-          Selecciona una red de conocimiento y escribe el mensaje que recibirán
-          sus usuarios.
-        </p>
+        <div className="notificacion-card-header">
+          <div>
+            <h2 className="notificacion-title">
+              <i className="bi bi-bell-fill emoji-bounce" aria-hidden="true"></i> Enviar notificación por Red
+            </h2>
+            <p className="notificacion-subtitle">
+              Selecciona una red de conocimiento y escribe el mensaje que recibirán
+              sus usuarios.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="btn-panel"
+            onClick={() => navigate(esAdmin ? "/administrador" : "/usuario")}
+          >
+            <i className="bi bi-house-door-fill" aria-hidden="true"></i> Panel de Usuario
+          </button>
+        </div>
 
         {/* Selector de áreas + botones */}
         <div className="form-group">

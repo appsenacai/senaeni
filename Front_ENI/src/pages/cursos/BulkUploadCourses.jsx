@@ -11,6 +11,7 @@ export default function BulkUploadCourses() {
   const [estado, setEstado] = useState(null); // { tipo: 'ok' | 'warn' | 'error', texto: string }
   const [details, setDetails] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [menuAbierto, setMenuAbierto] = useState(false);
 
   const handleFileChange = (event) => {
     setSelectedFile(event.target.files[0] || null);
@@ -75,7 +76,23 @@ export default function BulkUploadCourses() {
               masiva de cursos
             </h2>
           </div>
-          <div className="header-buttons">
+          <button
+            className="menu-toggle"
+            type="button"
+            aria-label="Abrir o cerrar menú"
+            onClick={() => setMenuAbierto((prev) => !prev)}
+          >
+            <i className={`bi ${menuAbierto ? "bi-x-lg" : "bi-list"}`} aria-hidden="true"></i>
+          </button>
+
+          <div className={`header-buttons ${menuAbierto ? "active" : ""}`}>
+            <button
+              className="btn-panel"
+              onClick={() => navigate("/admin")}
+              type="button"
+            >
+              <i className="bi bi-house-door-fill" aria-hidden="true"></i> Panel de Usuario
+            </button>
             <button
               className="btn-anim btn-notificacion"
               onClick={() => navigate("/gestion-cursos")}

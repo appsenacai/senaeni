@@ -123,15 +123,21 @@ export default function Monitoria() {
   return (
     <div className="monitoria-container">
       <header className="monitoria-header">
-        <button className="btn-panel" onClick={() => navigate("/admin")} type="button">
-          <i className="bi bi-house-door-fill" aria-hidden="true"></i> Panel de Usuario
-        </button>
-        <h2>
-          <i className="bi bi-bar-chart-line-fill emoji-bounce" aria-hidden="true"></i> Monitoría de Formadores
-        </h2>
-        <p className="monitoria-subtitle">
-          Seguimiento de evidencias y cumplimiento de formadores
-        </p>
+        <div className="header-top">
+          <div className="header-title-section">
+            <h2>
+              <i className="bi bi-bar-chart-line-fill emoji-bounce" aria-hidden="true"></i> Monitoría de Formadores
+            </h2>
+            <p className="monitoria-subtitle">
+              Seguimiento de evidencias y cumplimiento de formadores
+            </p>
+          </div>
+          <div className="header-buttons">
+            <button className="btn-panel" onClick={() => navigate("/admin")} type="button">
+              <i className="bi bi-house-door-fill" aria-hidden="true"></i> Panel de Usuario
+            </button>
+          </div>
+        </div>
       </header>
 
       <div className="monitoria-filtros">
