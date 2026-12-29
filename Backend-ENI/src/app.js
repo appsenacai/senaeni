@@ -45,16 +45,20 @@ app.use(
         return callback(null, true);
       }
 
-      // Permitir cualquier subdominio de Vercel si está configurado o en preview
-      if (
-        origin.endsWith(".vercel.app") ||
-        origin.includes("localhost") ||
-        origin.includes("127.0.0.1")
-      ) {
-        return callback(null, true);
+      try {
+        const { hostname } = new URL(origin);
+        if (
+          hostname === "localhost" ||
+          hostname === "127.0.0.1" ||
+          hostname.endsWith(".vercel.app")
+        ) {
+          return callback(null, true);
+        }
+      } catch {
+        return callback(new Error("Origen inválido"), false);
       }
 
-      return callback(null, true); // Fallback permisivo seguro para despliegue
+      return callback(new Error("Origen no permitido por CORS"), false);
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import * as monitoriaService from "../../services/Monitoria/monitoriaService";
 import MonitoriaCard from "../../components/Monitoria/MonitoriaCard";
 import { apiUrl } from "../../config/api";
+import authFetch from "../../utils/authFetch";
 import "../../styles/pages/admin/Monitoria.css";
 
 export default function Monitoria() {
@@ -31,10 +32,8 @@ export default function Monitoria() {
 
   const cargarNotificaciones = async () => {
     try {
-      const token = localStorage.getItem("token");
-      const res = await fetch(apiUrl("/api/usuarios/mis-notificaciones"), {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await authFetch(apiUrl("/api/usuarios/mis-notificaciones"));
+      if (!res) return;
       const data = await res.json();
       setNotificaciones(data.notificaciones || []);
     } catch (error) {
@@ -57,17 +56,14 @@ export default function Monitoria() {
 
   const marcarNotificacionComoLeida = async (notificacionId) => {
     try {
-      const token = localStorage.getItem("token");
-
-      const res = await fetch(
+      const res = await authFetch(
         apiUrl(`/api/usuarios/notificaciones/${notificacionId}/marcar-leida`),
         {
           method: "POST",
-          headers: { Authorization: `Bearer ${token}` },
         }
       );
 
-      if (!res.ok) {
+      if (!res || !res.ok) {
         console.error("Error al marcar notificación como leída");
         return;
       }

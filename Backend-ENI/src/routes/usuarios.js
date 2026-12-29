@@ -8,6 +8,7 @@ import { Area } from "../database/models/area.js";
 import { InscripcionCapacitacion } from "../database/models/inscripciones_capacitacion.js";
 import { Reporte } from "../database/models/reportes.js";
 import verifyToken from "../middleware/verifyToken.js";
+import verifyAdmin from "../middleware/verifyAdmin.js";
 import verifyCaptcha from "../middleware/verifyCaptcha.js";
 import { Notificacion } from "../database/models/notificacion.js";
 import { Archivo } from "../database/models/archivos.js";
@@ -1302,7 +1303,7 @@ router.post("/cambiar-password", verifyToken, async (req, res) => {
   }
 });
 
-router.post("/notificar-por-area", verifyToken, upload.array("archivos", 5), async (req, res) => {
+router.post("/notificar-por-area", verifyAdmin, upload.array("archivos", 5), async (req, res) => {
   try {
     // Solo admin puede usar esta ruta
     if (req.usuario.rol !== "Administrador") {

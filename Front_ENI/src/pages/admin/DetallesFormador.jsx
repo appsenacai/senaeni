@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { apiUrl } from "../../config/api";
+import authFetch from "../../utils/authFetch";
 import { abbreviateAreaName } from "../../utils/areaLabel";
 import "../../styles/pages/admin/DetallesFormador.css";
 
@@ -40,14 +41,12 @@ export default function DetallesFormador() {
   }, [formadorId, navigate]);
 
   const cargarDatos = async () => {
-    const token = localStorage.getItem("token");
     setCargando(true);
     setError(null);
 
     try {
-      const resUsuarios = await fetch(apiUrl("/api/usuarios"), {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const resUsuarios = await authFetch(apiUrl("/api/usuarios"));
+      if (!resUsuarios) return;
       const dataUsuarios = await parseJsonSafe(resUsuarios);
       if (!resUsuarios.ok) {
         throw new Error(dataUsuarios?.mensaje || "No se pudo cargar la lista de usuarios");
@@ -64,9 +63,8 @@ export default function DetallesFormador() {
 
       setFormador(formadorEncontrado);
 
-      const resCursos = await fetch(apiUrl("/api/cursos"), {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const resCursos = await authFetch(apiUrl("/api/cursos"));
+      if (!resCursos) return;
       const dataCursos = await parseJsonSafe(resCursos);
       if (!resCursos.ok) {
         throw new Error(dataCursos?.mensaje || "No se pudieron cargar los cursos");
@@ -78,9 +76,8 @@ export default function DetallesFormador() {
       );
       setCursos(cursosFormador);
 
-      const resEvidencias = await fetch(apiUrl("/api/archivos"), {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const resEvidencias = await authFetch(apiUrl("/api/archivos"));
+      if (!resEvidencias) return;
       const dataEvidencias = await parseJsonSafe(resEvidencias);
       if (!resEvidencias.ok) {
         throw new Error(dataEvidencias?.message || "No se pudieron cargar las evidencias");

@@ -1,8 +1,7 @@
 import { apiUrl } from "../../config/api";
+import authFetch from "../../utils/authFetch";
 
 export default function CreateCourse(formData) {
-  const token = localStorage.getItem("token");
-
   // Permitir tanto areaIds (nuevo esquema, múltiples áreas)
   // como areaId (compatible con versiones anteriores)
   let areaIds = [];
@@ -39,14 +38,11 @@ export default function CreateCourse(formData) {
     fechaCierreInscripcion: formData.fechaCierreInscripcion || null,
   };
 
-  return fetch(apiUrl("/api/cursos"), {
+  return authFetch(apiUrl("/api/cursos"), {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
     body: JSON.stringify(courseData),
   }).then((res) => {
+    if (!res) return null;
     if (!res.ok) throw new Error(`Error HTTP ${res.status}`);
     return res.json();
   });

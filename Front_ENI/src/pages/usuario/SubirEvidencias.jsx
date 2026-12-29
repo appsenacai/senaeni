@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiUrl } from "../../config/api";
+import authFetch from "../../utils/authFetch";
 import "../../styles/pages/usuario/SubirEvidencias.css";
 
 const DRIVE_EVIDENCIAS_URL =
@@ -25,13 +26,10 @@ export default function SubirEvidencias() {
     const usuario = JSON.parse(localStorage.getItem("usuario") || "{}");
 
     if (!usuario.documento || !usuario.nombre) {
-      const token = localStorage.getItem("token");
-      fetch(apiUrl("/api/usuarios/perfil"), {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-        .then((res) => res.json())
+      authFetch(apiUrl("/api/usuarios/perfil"))
+        .then((res) => (res ? res.json() : null))
         .then((data) => {
-          if (data.documento || data.id) {
+          if (data && (data.documento || data.id)) {
             const usuarioActualizado = {
               ...data,
               regionalNor: data.regionalNombre,
@@ -89,20 +87,15 @@ export default function SubirEvidencias() {
   }
 
   const enviarReporte = async () => {
-    const token = localStorage.getItem("token");
-
     setEnviando(true);
     setEstado(null);
 
     try {
-      const res = await fetch(apiUrl("/api/usuarios/reportes"), {
+      const res = await authFetch(apiUrl("/api/usuarios/reportes"), {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
         body: JSON.stringify(formulario),
       });
+      if (!res) return;
 
       const data = await res.json();
 

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiUrl } from "../../config/api";
+import authFetch from "../../utils/authFetch";
 import GetAllCourses from "../../services/Cursos/GetAllCourses";
 import GetCoursesByArea from "../../services/Cursos/GetCoursesByArea";
 import GetUserEnrollments from "../../services/Inscripciones/GetUserEnrollments";
@@ -70,9 +71,8 @@ export default function Usuario() {
       if (!token) return;
 
       try {
-        const res = await fetch(apiUrl("/api/usuarios/mis-notificaciones"), {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const res = await authFetch(apiUrl("/api/usuarios/mis-notificaciones"));
+        if (!res) return;
         const data = await res.json();
         const notificaciones = data.notificaciones || [];
         const noLeidas = notificaciones.filter((n) => !n.leida).length;

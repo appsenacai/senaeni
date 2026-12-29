@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiUrl } from "../../config/api";
+import authFetch from "../../utils/authFetch";
 import "../../styles/pages/admin/Admin.css";
 
 export default function Administrador() {
@@ -28,9 +29,8 @@ export default function Administrador() {
       if (!token) return;
 
       try {
-        const res = await fetch(apiUrl("/api/usuarios/mis-notificaciones"), {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const res = await authFetch(apiUrl("/api/usuarios/mis-notificaciones"));
+        if (!res) return;
         const data = await res.json();
         const noLeidas = (data.notificaciones || []).filter((n) => !n.leida).length;
         setNotificacionesNoLeidas(noLeidas);

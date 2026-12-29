@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiUrl, uploadsUrl } from "../../config/api";
+import authFetch from "../../utils/authFetch";
 import "../../styles/pages/notificaciones/MisNotificaciones.css";
 
 export default function MisNotificaciones() {
@@ -17,11 +18,11 @@ export default function MisNotificaciones() {
       return;
     }
 
-    fetch(apiUrl("/api/usuarios/mis-notificaciones"), {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then((res) => res.json())
-      .then((data) => setNotificaciones(data.notificaciones || []))
+    authFetch(apiUrl("/api/usuarios/mis-notificaciones"))
+      .then((res) => (res ? res.json() : null))
+      .then((data) => {
+        if (data) setNotificaciones(data.notificaciones || []);
+      })
       .catch(() =>
         setEstado({
           tipo: "warn",
@@ -31,15 +32,14 @@ export default function MisNotificaciones() {
   }, [navigate]);
 
   const marcarLeida = async (id) => {
-    const token = localStorage.getItem("token");
     try {
-      const res = await fetch(
+      const res = await authFetch(
         apiUrl(`/api/usuarios/notificaciones/${id}/marcar-leida`),
         {
           method: "POST",
-          headers: { Authorization: `Bearer ${token}` },
         }
       );
+      if (!res) return;
       if (!res.ok) {
         setEstado({ tipo: "warn", texto: "No se pudo marcar como leída" });
         return;
@@ -71,15 +71,14 @@ export default function MisNotificaciones() {
 
     if (!confirmar) return;
 
-    const token = localStorage.getItem("token");
     try {
-      const res = await fetch(
+      const res = await authFetch(
         apiUrl("/api/usuarios/notificaciones/eliminar-todas"),
         {
           method: "DELETE",
-          headers: { Authorization: `Bearer ${token}` },
         }
       );
+      if (!res) return;
 
       const data = await res.json();
       if (!res.ok) {
@@ -109,12 +108,11 @@ export default function MisNotificaciones() {
 
     if (!confirmar) return;
 
-    const token = localStorage.getItem("token");
     try {
-      const res = await fetch(apiUrl(`/api/usuarios/notificaciones/${id}`), {
+      const res = await authFetch(apiUrl(`/api/usuarios/notificaciones/${id}`), {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
       });
+      if (!res) return;
 
       const data = await res.json();
       if (!res.ok) {

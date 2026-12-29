@@ -34,7 +34,14 @@ ReactDOM.createRoot(document.getElementById("root")).render(
         <Route path="/" element={<Principal />} />
         <Route path="/register" element={<Registro />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/notificaciones" element={<EnviarNotificacionPorArea />} />
+        <Route
+          path="/notificaciones"
+          element={
+            <RutaProtegida rolRequerido="Administrador">
+              <EnviarNotificacionPorArea />
+            </RutaProtegida>
+          }
+        />
         <Route
           path="/mis-notificaciones"
           element={

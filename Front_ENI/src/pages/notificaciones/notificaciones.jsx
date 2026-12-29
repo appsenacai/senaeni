@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiUrl } from "../../config/api";
+import authFetch from "../../utils/authFetch";
 import { abbreviateAreaName } from "../../utils/areaLabel";
 import "../../styles/pages/notificaciones/Notificaciones.css";
 
@@ -26,7 +27,6 @@ export default function EnviarNotificacionPorArea() {
   }, []);
 
   const enviarNotificacion = async () => {
-    const token = localStorage.getItem("token");
     const areaIds = areasSeleccionadas.map((a) => a.id);
 
     if (!areaIds.length || !asunto || !mensaje) {
@@ -49,13 +49,11 @@ export default function EnviarNotificacionPorArea() {
           formData.append("archivos", a.file);
         });
 
-      const res = await fetch(apiUrl("/api/usuarios/notificar-por-area"), {
+      const res = await authFetch(apiUrl("/api/usuarios/notificar-por-area"), {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
         body: formData,
       });
+      if (!res) return;
 
       const data = await res.json();
 
