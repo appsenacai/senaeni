@@ -1,31 +1,12 @@
 import React from "react";
 import { useLocation } from "react-router-dom";
-import { iniciarTourPorRuta } from "../../utils/tours";
+import { iniciarTourPorRuta, tieneTourParaRuta } from "../../utils/tours";
 import "../../styles/components/TourHelp.css";
-
-const rutasConAyuda = new Set([
-  "/login",
-  "/register",
-  "/admin",
-  "/administrador",
-  "/usuario",
-  "/gestion-cursos",
-  "/gestion-usuarios",
-  "/upload-usuarios",
-  "/cursos-disponibles",
-  "/verificar-mis-cursos",
-  "/notificaciones",
-  "/mis-notificaciones",
-  "/subir-evidencias",
-  "/configuracion",
-  "/monitoria",
-  "/reportes",
-]);
 
 export default function TourHelpButton() {
   const { pathname } = useLocation();
 
-  if (!rutasConAyuda.has(pathname)) {
+  if (!tieneTourParaRuta(pathname)) {
     return null;
   }
 
@@ -34,8 +15,8 @@ export default function TourHelpButton() {
       type="button"
       className="btn-tour"
       onClick={() => iniciarTourPorRuta(pathname)}
-      title="Ver guia de uso"
-      aria-label="Abrir guia de ayuda"
+      title="Ver guía de uso"
+      aria-label="Abrir guía de ayuda"
     >
       <span className="btn-tour-icon bi bi-question-circle" aria-hidden="true"></span>
       <span className="btn-tour-text">Ayuda</span>

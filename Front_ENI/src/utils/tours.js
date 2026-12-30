@@ -54,42 +54,6 @@ const iniciarTour = (steps, doneText = "Entendido") => {
   driverObj.drive();
 };
 
-// Tour para la página principal (Landing)
-export const iniciarTourPrincipal = () => {
-  iniciarTour(
-    [
-      createStep({
-        selectors: [".principal-navbar"],
-        popover: {
-          title: "Plataforma ENI 360°",
-          description: "Barra institucional de la Escuela Nacional de Instructores.",
-          side: "bottom",
-          align: "center",
-        },
-      }),
-      createStep({
-        selectors: [".hero-content .main-title", ".hero-content"],
-        popover: {
-          title: "Centro de Automatización Industrial",
-          description: "Desde aquí accedes al portal de gestión de cursos y evidencias.",
-          side: "bottom",
-          align: "center",
-        },
-      }),
-      createStep({
-        selectors: [".btn-ingresar"],
-        popover: {
-          title: "Acceso al sistema",
-          description: "Haz clic aquí para iniciar sesión con tus credenciales.",
-          side: "top",
-          align: "center",
-        },
-      }),
-    ],
-    "Entendido"
-  );
-};
-
 // Tour para la página de Login
 export const iniciarTourLogin = () => {
   iniciarTour(
@@ -125,7 +89,7 @@ export const iniciarTourLogin = () => {
         selectors: [".recaptcha-container"],
         popover: {
           title: "Verificación de seguridad",
-          description: "Completa el reCAPTCHA para habilitar el botón de ingreso.",
+          description: "Completa la verificación de seguridad para habilitar el botón de ingreso.",
           side: "top",
           align: "center",
         },
@@ -188,7 +152,7 @@ export const iniciarTourRegistro = () => {
         selectors: [".recaptcha-container", ".registro-actions"],
         popover: {
           title: "Verificación y envío",
-          description: "Completa el reCAPTCHA y pulsa Registrarse para finalizar.",
+          description: "Completa la verificación de seguridad y pulsa Registrarse para finalizar.",
           side: "top",
           align: "center",
         },
@@ -273,12 +237,9 @@ export const iniciarTourUsuario = () => {
 };
 
 const toursPorRuta = {
-  "/": iniciarTourPrincipal,
   "/login": iniciarTourLogin,
   "/register": iniciarTourRegistro,
-  "/registro": iniciarTourRegistro,
   "/admin": iniciarTourAdmin,
-  "/administrador": iniciarTourAdmin,
   "/usuario": iniciarTourUsuario,
   "/gestion-cursos": () =>
     iniciarTour(
@@ -370,31 +331,7 @@ const toursPorRuta = {
       ],
       "Listo"
     ),
-  "/bulk-upload": () =>
-    iniciarTour(
-      [
-        createStep({
-          selectors: [".bulk-card-header h3", ".welcome-text"],
-          popover: {
-            title: "Carga masiva de usuarios",
-            description: "Sube archivos Excel (.xlsx, .xls) o CSV para registrar usuarios en lote.",
-            side: "bottom",
-            align: "center",
-          },
-        }),
-        createStep({
-          selectors: ["#file", ".bulk-form"],
-          popover: {
-            title: "Seleccionar archivo",
-            description: "Elige la hoja de cálculo y súbela para ver el resumen de resultados.",
-            side: "bottom",
-            align: "start",
-          },
-        }),
-      ],
-      "Listo"
-    ),
-  "/bulk-upload-courses": () =>
+  "/upload-cursos": () =>
     iniciarTour(
       [
         createStep({
@@ -640,72 +577,12 @@ const toursPorRuta = {
       ],
       "Listo"
     ),
-  "/gestion-archivos": () =>
-    iniciarTour(
-      [
-        createStep({
-          selectors: [".gestion-archivos-header h2"],
-          popover: {
-            title: "Gestión de archivos",
-            description: "Revisa, aprueba o rechaza las evidencias cargadas por los usuarios.",
-            side: "bottom",
-            align: "center",
-          },
-        }),
-        createStep({
-          selectors: [".gestion-archivos-filtros"],
-          popover: {
-            title: "Filtrar por estado",
-            description: "Alterna entre todos, pendientes, aprobados o rechazados.",
-            side: "bottom",
-            align: "start",
-          },
-        }),
-        createStep({
-          selectors: [".tabla-container"],
-          popover: {
-            title: "Control de archivos",
-            description: "Cambia el estado directamente desde el selector o elimina registros.",
-            side: "top",
-            align: "center",
-          },
-        }),
-      ],
-      "Listo"
-    ),
-  "/reportes": () =>
-    iniciarTour(
-      [
-        createStep({
-          selectors: [".welcome-text", ".reportes-content"],
-          popover: {
-            title: "Sistema de reportes",
-            description: "Genera y consulta reportes de actividad del sistema.",
-            side: "bottom",
-            align: "center",
-          },
-        }),
-        createStep({
-          selectors: [".estadisticas-grid", ".estadistica-card"],
-          popover: {
-            title: "Métricas rápidas",
-            description: "Visualiza totales de reportes, estados y descargas.",
-            side: "top",
-            align: "center",
-          },
-        }),
-        createStep({
-          selectors: [".reportes-grid", ".reporte-card"],
-          popover: {
-            title: "Lista de reportes",
-            description: "Abre detalles o descarga el reporte seleccionado.",
-            side: "top",
-            align: "center",
-          },
-        }),
-      ],
-      "Listo"
-    ),
+};
+
+export const tieneTourParaRuta = (pathname = "") => {
+  if (!pathname) return false;
+  if (pathname.startsWith("/detalles-formador/")) return true;
+  return typeof toursPorRuta[pathname] === "function";
 };
 
 export const iniciarTourPorRuta = (pathname = "") => {

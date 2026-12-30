@@ -53,14 +53,18 @@
   .btn-tour {
     bottom: 14px;
     right: 14px;
-    padding: 0.55rem 0.85rem;
-    font-size: 0.84rem;
+    padding: 0.45rem;
+    gap: 0;
   }
 
   .btn-tour-icon {
-    width: 1.35rem;
-    height: 1.35rem;
-    font-size: 0.84rem;
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: 1rem;
+  }
+
+  .btn-tour-text {
+    display: none;
   }
 }
 
